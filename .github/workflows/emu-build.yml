@@ -98,6 +98,9 @@ jobs:
             T=(":app:$TEST_TASK")
             [ "$TESTS" = all ] || for p in ${TESTS//,/ }; do T+=(--tests "$p"); done
           fi
+          # SPEED-LINK (27/11/2026): the private-link build skips lintVital: measured 130 s -> 101 s with the
+          # same 86 tests, and lint's own downloads from Maven Central failed once on 429. Play builds still lint.
+          if [ "$TASK" = assembleFast ]; then T+=(-x lintVitalFast); fi
           set +e
           ./gradlew "-Dorg.gradle.jvmargs=-Xmx7g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" "-Pkotlin.daemon.jvmargs=-Xmx6g" -Pkotlin.incremental=true --build-cache --parallel ":app:$TASK" "${T[@]}" -q > /tmp/build.out 2> /tmp/build.err
           rc=$?
