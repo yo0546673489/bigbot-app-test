@@ -110,7 +110,8 @@ jobs:
                 const x = fs.readFileSync(d + "/" + f, "utf8");
                 n += +((x.match(/tests="(\d+)"/) || [])[1] || 0);
                 for (const m of x.matchAll(/<testcase name="([^"]*)" classname="([^"]*)"[^>]*>\s*<failure message="([^"]*)"/g)) {
-                  bad++; console.error("FAILED test: " + m[2] + "." + m[1] + ": " + m[3].slice(0, 300));
+                  const msg = m[3].replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&amp;/g, "&");
+                  bad++; console.error("FAILED test: " + m[2] + "." + m[1] + ": " + msg.slice(0, 300));
                 }
               }
               console.log("unit tests: " + n + " ran, " + bad + " failed");' "app/build/test-results/$TEST_TASK" 2>> /tmp/build.err
