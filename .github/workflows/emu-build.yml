@@ -17,6 +17,10 @@ on:
         description: 'debug or fast'
         required: false
         default: debug
+      tests:
+        description: 'unit tests in the same gradle run (shares the compile): empty = none, all, or test classes/patterns separated by commas'
+        required: false
+        default: ''
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -82,9 +86,36 @@ jobs:
         working-directory: app/bigbot/android
         env:
           TASK: ${{ inputs.variant == 'fast' && 'assembleFast' || 'assembleDebug' }}
+          TEST_TASK: ${{ inputs.variant == 'fast' && 'testFastUnitTest' || 'testDebugUnitTest' }}
+          TESTS: ${{ inputs.tests }}
         run: |
           chmod +x gradlew
-          ./gradlew "-Dorg.gradle.jvmargs=-Xmx7g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" "-Pkotlin.daemon.jvmargs=-Xmx6g" -Pkotlin.incremental=true --build-cache --parallel ":app:$TASK" -q > /tmp/build.out 2> /tmp/build.err
+          # SPEED-LINK (27/11/2026): unit tests run here, in the same gradle run as the APK, instead of
+          # 7-9 minutes on the PC. They reuse the app compile, and a failing test fails the build.
+          T=()
+          if [ -n "$TESTS" ]; then
+            [[ "$TESTS" =~ ^[A-Za-z0-9_.*,]+$ ]] || { echo "bad tests input" >&2; exit 2; }
+            T=(":app:$TEST_TASK")
+            [ "$TESTS" = all ] || for p in ${TESTS//,/ }; do T+=(--tests "$p"); done
+          fi
+          set +e
+          ./gradlew "-Dorg.gradle.jvmargs=-Xmx7g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" "-Pkotlin.daemon.jvmargs=-Xmx6g" -Pkotlin.incremental=true --build-cache --parallel ":app:$TASK" "${T[@]}" -q > /tmp/build.out 2> /tmp/build.err
+          rc=$?
+          set -e
+          if [ -n "$TESTS" ] && [ -d "app/build/test-results/$TEST_TASK" ]; then
+            # failing test names go into the sealed errors; only the counts are printed in the public log
+            node -e '
+              const fs = require("fs"), d = process.argv[1]; let n = 0, bad = 0;
+              for (const f of fs.readdirSync(d).filter((x) => x.endsWith(".xml"))) {
+                const x = fs.readFileSync(d + "/" + f, "utf8");
+                n += +((x.match(/tests="(\d+)"/) || [])[1] || 0);
+                for (const m of x.matchAll(/<testcase name="([^"]*)" classname="([^"]*)"[^>]*>\s*<failure message="([^"]*)"/g)) {
+                  bad++; console.error("FAILED test: " + m[2] + "." + m[1] + ": " + m[3].slice(0, 300));
+                }
+              }
+              console.log("unit tests: " + n + " ran, " + bad + " failed");' "app/build/test-results/$TEST_TASK" 2>> /tmp/build.err
+          fi
+          exit $rc
       - name: seal the errors
         if: failure()
         env:
