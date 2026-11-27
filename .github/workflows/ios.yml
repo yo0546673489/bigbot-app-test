@@ -10,6 +10,10 @@ on:
         description: 'Comma list of parts to run (empty = all)'
         required: false
         default: ''
+      app_ref:
+        description: 'App branch to build (empty = ios/build-ref.txt)'
+        required: false
+        default: ''
   push:
     branches: [main]
     paths: ['ios/**', 'flows/**', '.github/workflows/ios.yml']
@@ -30,7 +34,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: ref
-        run: echo "ref=$(head -1 ios/build-ref.txt | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
+        run: |
+          R="${{ inputs.app_ref }}"; [ -n "$R" ] || R=$(head -1 ios/build-ref.txt | tr -d '[:space:]')
+          echo "ref=$R" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
           repository: yo0546673489/bigbot
@@ -88,6 +94,7 @@ jobs:
           - { name: catchup, app: main, flows: flows/config-catchup.yaml, login: '1' }
           - { name: live, app: main, flows: flows/config-live.yaml, login: '1' }
           - { name: groupphone, app: solofake, flows: flows/config-groupphone.yaml, login: '0' }
+          - { name: motion, app: main, flows: flows/config-motion.yaml, login: '1', record: '1' }
     steps:
       - uses: actions/checkout@v4
       - id: want
@@ -110,6 +117,7 @@ jobs:
           APP_URL_FILE: built
           FLOW_CONFIG: ${{ matrix.part.flows }}
           DO_LOGIN: ${{ matrix.part.login }}
+          RECORD: ${{ matrix.part.record || '0' }}
         run: bash ios/run.sh
       - name: collect screenshots
         if: always() && steps.want.outputs.run == '1'

@@ -1,0 +1,6 @@
+flows:
+  - "18_motion.yaml"
+executionOrder:
+  continueOnFailure: true
+  flowsOrder:
+    - 18 motion (recorded)

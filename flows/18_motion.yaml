@@ -1,0 +1,73 @@
+appId: com.bigbotdrivers.app
+name: 18 motion (recorded)
+---
+# Recorded on video (RECORD=1): pulls, overscroll, flings, taps, edge swipes on every tab.
+- launchApp
+- waitForAnimationToEnd:
+    timeout: 10000
+- extendedWaitUntil:
+    visible: "לא עכשיו"
+    timeout: 75000
+    optional: true
+- runFlow: sub_dismiss.yaml
+- tapOn: { text: "ראשי", optional: true }
+- runFlow: sub_dismiss.yaml
+- takeScreenshot: shots/18_01_home
+- runFlow: sub_shake.yaml
+- runFlow: sub_dismiss.yaml
+# availability switch on, wait for rides, shake with rides on screen
+- tapOn: { point: "12%,17%" }
+- extendedWaitUntil:
+    visible: ".*(בני ברק|ירושלים|פתח תקווה).*"
+    timeout: 45000
+    optional: true
+- takeScreenshot: shots/18_02_home_rides
+- runFlow: sub_shake.yaml
+# press-and-hold and quick taps on a card
+- longPressOn: { point: "50%,55%" }
+- waitForAnimationToEnd
+- takeScreenshot: shots/18_03_longpress
+- runFlow: sub_dismiss.yaml
+- tapOn: { point: "50%,55%" }
+- waitForAnimationToEnd
+- takeScreenshot: shots/18_04_card_tap
+# back by edge swipe (both edges, RTL)
+- swipe: { start: "1%,50%", end: "70%,50%", duration: 300 }
+- swipe: { start: "99%,50%", end: "30%,50%", duration: 300 }
+- waitForAnimationToEnd
+- runFlow: sub_dismiss.yaml
+- takeScreenshot: shots/18_05_after_back
+- tapOn: { text: "צ'אט", optional: true }
+- runFlow: sub_dismiss.yaml
+- takeScreenshot: shots/18_06_chat
+- runFlow: sub_shake.yaml
+- tapOn: { point: "50%,30%" }
+- waitForAnimationToEnd
+- takeScreenshot: shots/18_07_chat_open
+- runFlow: sub_shake.yaml
+- swipe: { start: "1%,50%", end: "70%,50%", duration: 300 }
+- swipe: { start: "99%,50%", end: "30%,50%", duration: 300 }
+- waitForAnimationToEnd
+- tapOn: { text: "חיפוש", optional: true }
+- runFlow: sub_dismiss.yaml
+- takeScreenshot: shots/18_08_search
+- runFlow: sub_shake.yaml
+- tapOn: { text: "הגדרות", optional: true }
+- runFlow: sub_dismiss.yaml
+- takeScreenshot: shots/18_09_settings
+- runFlow: sub_shake.yaml
+- tapOn: { point: "50%,40%" }
+- waitForAnimationToEnd
+- takeScreenshot: shots/18_10_settings_tap
+- runFlow: sub_shake.yaml
+- swipe: { start: "1%,50%", end: "70%,50%", duration: 300 }
+- swipe: { start: "99%,50%", end: "30%,50%", duration: 300 }
+- waitForAnimationToEnd
+# quick tab hopping (white flash between screens)
+- tapOn: { text: "ראשי", optional: true }
+- tapOn: { text: "הגדרות", optional: true }
+- tapOn: { text: "צ'אט", optional: true }
+- tapOn: { text: "חיפוש", optional: true }
+- tapOn: { text: "ראשי", optional: true }
+- waitForAnimationToEnd
+- takeScreenshot: shots/18_11_end

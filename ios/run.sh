@@ -41,6 +41,9 @@ if [ "$LOC" = "he" ]; then
   xcrun simctl shutdown "$DEV"; xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
   sleep 45
 fi
+# RECORD=1: a video of the whole sweep (shows flashes that a still screenshot misses)
+if [ "${RECORD:-0}" = "1" ]; then xcrun simctl io "$DEV" recordVideo --codec=h264 --force shots/motion.mp4 > /tmp/rec.log 2>&1 & RECPID=$!; sleep 3; fi
 mrun flows/ --config "${FLOW_CONFIG:-flows/config.yaml}" --format junit --output shots/report.xml
+if [ -n "$RECPID" ]; then kill -INT "$RECPID"; wait "$RECPID" 2>/dev/null; ls -la shots/motion.mp4; fi
 # red when the test failed; the next steps still collect and keep the screenshots (if: always)
 exit "$MRC"

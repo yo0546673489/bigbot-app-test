@@ -1,0 +1,21 @@
+appId: com.bigbotdrivers.app
+name: dismiss popups (sub)
+---
+- runFlow:
+    when:
+      visible: "הבנתי"
+    commands:
+      - tapOn: "הבנתי"
+      - waitForAnimationToEnd
+- tapOn:
+    text: "לא עכשיו"
+    optional: true
+- tapOn:
+    text: "אחר כך"
+    optional: true
+- runFlow:
+    when:
+      visible: "ביגבוט בוואטסאפ"
+    commands:
+      - tapOn: "המשך"
+      - waitForAnimationToEnd

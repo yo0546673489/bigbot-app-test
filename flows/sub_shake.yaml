@@ -1,0 +1,18 @@
+appId: com.bigbotdrivers.app
+name: pull, bounce, fling (sub)
+---
+# pull down hard from the top (the "pull" Yosef does), twice
+- swipe: { start: "50%,25%", end: "50%,85%", duration: 350 }
+- swipe: { start: "50%,25%", end: "50%,85%", duration: 900 }
+# fling to the bottom and overscroll past it
+- swipe: { start: "50%,85%", end: "50%,15%", duration: 150 }
+- swipe: { start: "50%,85%", end: "50%,15%", duration: 150 }
+- swipe: { start: "50%,85%", end: "50%,10%", duration: 400 }
+# fling back to the top and overscroll there
+- swipe: { start: "50%,15%", end: "50%,85%", duration: 150 }
+- swipe: { start: "50%,15%", end: "50%,85%", duration: 150 }
+- swipe: { start: "50%,20%", end: "50%,90%", duration: 500 }
+# sideways drags (cards, tabs)
+- swipe: { start: "85%,45%", end: "15%,45%", duration: 300 }
+- swipe: { start: "15%,45%", end: "85%,45%", duration: 300 }
+- waitForAnimationToEnd
