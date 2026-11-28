@@ -74,10 +74,16 @@ jobs:
           LINK_TG_API_HASH: ${{ secrets.LINK_TG_API_HASH }}
           LINK_PRIVATE_BASE: ${{ secrets.LINK_PRIVATE_BASE }}
         run: |
+          touch /tmp/gstart
           if [ -f fast-cache.bin ]; then
             node self/live/unseal-file.js fast-cache.bin /tmp/fc.tar
             tar xf /tmp/fc.tar -C app/bigbot/android
             rm -f /tmp/fc.tar fast-cache.bin
+          fi
+          # the outside libraries already prepared by an earlier fast build (gradle home is read-only for fast)
+          if [ -f app/bigbot/android/.gh-home.tar ]; then
+            mkdir -p ~/.gradle && tar xf app/bigbot/android/.gh-home.tar -C ~/.gradle && echo "gradle home transforms restored: $(tar tf app/bigbot/android/.gh-home.tar | wc -l) entries"
+            rm -f app/bigbot/android/.gh-home.tar
           fi
           if [ -n "$LINK_KEYSTORE_B64" ] && [ -n "$LINK_TG_API_HASH" ] && [ -n "$LINK_PRIVATE_BASE" ]; then
             mkdir -p ~/.android app/bigbot/android/keystore
@@ -177,7 +183,11 @@ jobs:
           EMU_LIVE_KEY: ${{ secrets.EMU_LIVE_KEY }}
         run: |
           cd app/bigbot/android
-          tar cf /tmp/fc.tar --exclude=app/build/outputs $(ls -d .gradle build app/build 2>/dev/null)
+          find ~/.gradle/caches -mindepth 3 -maxdepth 3 -type d -cnewer /tmp/gstart -path "$HOME/.gradle/caches/*/transforms/*" | sed "s#^$HOME/.gradle/##" > /tmp/ghl.txt
+          echo "gradle home transforms to keep: $(wc -l < /tmp/ghl.txt) dirs"
+          if [ -s /tmp/ghl.txt ]; then tar cf .gh-home.tar -C ~/.gradle -T /tmp/ghl.txt && echo "gh-home.tar $(stat -c %s .gh-home.tar) bytes"; fi
+          tar cf /tmp/fc.tar --exclude=app/build/outputs $(ls -d .gradle build app/build .gh-home.tar 2>/dev/null)
+          rm -f .gh-home.tar
           cd - > /dev/null
           node self/live/seal-file.js /tmp/fc.tar fast-cache.bin
           rm -f /tmp/fc.tar
