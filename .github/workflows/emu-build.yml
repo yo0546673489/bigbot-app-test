@@ -17,6 +17,10 @@ on:
         description: 'debug or fast'
         required: false
         default: debug
+      profile:
+        description: 'experiment: 1 = print the slowest gradle tasks (names and seconds only)'
+        required: false
+        default: ''
       tests:
         description: 'unit tests in the same gradle run (shares the compile): empty = none, all, or test classes/patterns separated by commas'
         required: false
@@ -88,6 +92,7 @@ jobs:
           TASK: ${{ inputs.variant == 'fast' && 'assembleFast' || 'assembleDebug' }}
           TEST_TASK: ${{ inputs.variant == 'fast' && 'testFastUnitTest' || 'testDebugUnitTest' }}
           TESTS: ${{ inputs.tests }}
+          PROFILE: ${{ inputs.profile }}
         run: |
           chmod +x gradlew
           # SPEED-LINK (27/11/2026): unit tests run here, in the same gradle run as the APK, instead of
@@ -101,6 +106,7 @@ jobs:
           # SPEED-LINK (27/11/2026): the private-link build skips lintVital: measured 130 s -> 101 s with the
           # same 86 tests, and lint's own downloads from Maven Central failed once on 429. Play builds still lint.
           if [ "$TASK" = assembleFast ]; then T+=(-x lintVitalFast); fi
+          if [ "$PROFILE" = 1 ]; then T+=(--profile); fi
           set +e
           ./gradlew "-Dorg.gradle.jvmargs=-Xmx7g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" "-Pkotlin.daemon.jvmargs=-Xmx6g" -Pkotlin.incremental=true --build-cache --parallel ":app:$TASK" "${T[@]}" -q > /tmp/build.out 2> /tmp/build.err
           rc=$?
@@ -118,6 +124,15 @@ jobs:
                 }
               }
               console.log("unit tests: " + n + " ran, " + bad + " failed");' "app/build/test-results/$TEST_TASK" 2>> /tmp/build.err
+          fi
+          if [ "$PROFILE" = 1 ]; then
+            F=$(ls -t build/reports/profile/*.html 2>/dev/null | head -1); echo "PROFILE file: ${F:-none}"
+            [ -n "$F" ] && node -e '
+              const h = require("fs").readFileSync(process.argv[1], "utf8").replace(/<[^>]+>/g, "|").replace(/|+/g, "|");
+              const sec = (t) => { let s = 0; for (const m of t.matchAll(/([d.]+)(h|m|s)/g)) s += +m[1] * ({ h: 3600, m: 60, s: 1 })[m[2]]; return s; };
+              for (const k of ["Total Build Time", "Startup", "Settings and buildSrc", "Loading Projects", "Configuring Projects", "Artifact Transforms", "Task Execution"]) { const m = h.match(new RegExp("\|" + k + "\|([^|]+)\|")); if (m) console.log("PROFILE " + k + " " + sec(m[1]).toFixed(1) + "s"); }
+              const rows = [...h.matchAll(/|(:[w:-]+)|([dhms.]+)|([A-Z-]*)|?/g)].map((m) => [m[1], sec(m[2]), m[3]]);
+              const seen = new Set(); for (const r of rows.sort((a, b) => b[1] - a[1])) { if (seen.has(r[0])) continue; seen.add(r[0]); console.log("PROFILE " + r[1].toFixed(1).padStart(6) + "s " + r[0] + " " + r[2]); if (seen.size >= 20) break; }' "$F" || echo "PROFILE parse failed"
           fi
           exit $rc
       - name: seal the errors
