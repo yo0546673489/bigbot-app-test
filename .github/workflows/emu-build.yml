@@ -74,10 +74,136 @@ jobs:
           LINK_TG_API_HASH: ${{ secrets.LINK_TG_API_HASH }}
           LINK_PRIVATE_BASE: ${{ secrets.LINK_PRIVATE_BASE }}
         run: |
+          touch /tmp/gstart
           if [ -f fast-cache.bin ]; then
             node self/live/unseal-file.js fast-cache.bin /tmp/fc.tar
             tar xf /tmp/fc.tar -C app/bigbot/android
             rm -f /tmp/fc.tar fast-cache.bin
+          fi
+          # the outside libraries already prepared by an earlier fast build (gradle home is read-only for fast)
+          if [ -f app/bigbot/android/.gh-home.tar ]; then
+            mkdir -p ~/.gradle && tar xf app/bigbot/android/.gh-home.tar -C ~/.gradle && echo "gradle home transforms restored: $(tar tf app/bigbot/android/.gh-home.tar | grep -c '/          if [ -n "$LINK_KEYSTORE_B64" ] && [ -n "$LINK_TG_API_HASH" ] && [ -n "$LINK_PRIVATE_BASE" ]; then
+            mkdir -p ~/.android app/bigbot/android/keystore
+            printf '%s' "$LINK_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+            printf 'TG_API_HASH=%s\n' "$LINK_TG_API_HASH" > app/bigbot/android/keystore/tg.properties
+            printf 'PRIVATE_CHANNEL_BASE=%s\n' "$LINK_PRIVATE_BASE" > app/bigbot/android/keystore/private-channel.properties
+            echo "HAS_KEYS=1" >> "$GITHUB_ENV"
+          fi
+      - name: build
+        working-directory: app/bigbot/android
+        env:
+          TASK: ${{ inputs.variant == 'fast' && 'assembleFast' || 'assembleDebug' }}
+          TEST_TASK: ${{ inputs.variant == 'fast' && 'testFastUnitTest' || 'testDebugUnitTest' }}
+          TESTS: ${{ inputs.tests }}
+          PROFILE: ${{ inputs.profile }}
+        run: |
+          chmod +x gradlew
+          # SPEED-LINK (27/11/2026): unit tests run here, in the same gradle run as the APK, instead of
+          # 7-9 minutes on the PC. They reuse the app compile, and a failing test fails the build.
+          T=()
+          if [ -n "$TESTS" ]; then
+            [[ "$TESTS" =~ ^[A-Za-z0-9_.*,]+$ ]] || { echo "bad tests input" >&2; exit 2; }
+            T=(":app:$TEST_TASK")
+            [ "$TESTS" = all ] || for p in ${TESTS//,/ }; do T+=(--tests "$p"); done
+          fi
+          # SPEED-LINK (27/11/2026): the private-link build skips lintVital: measured 130 s -> 101 s with the
+          # same 86 tests, and lint's own downloads from Maven Central failed once on 429. Play builds still lint.
+          if [ "$TASK" = assembleFast ]; then T+=(-x lintVitalFast); fi
+          if [ "$PROFILE" = 1 ]; then T+=(--profile); fi
+          set +e
+          ./gradlew "-Dorg.gradle.jvmargs=-Xmx7g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" "-Pkotlin.daemon.jvmargs=-Xmx6g" -Pkotlin.incremental=true --build-cache --parallel ":app:$TASK" "${T[@]}" -q > /tmp/build.out 2> /tmp/build.err
+          rc=$?
+          set -e
+          if [ -n "$TESTS" ] && [ -d "app/build/test-results/$TEST_TASK" ]; then
+            # failing test names go into the sealed errors; only the counts are printed in the public log
+            node -e '
+              const fs = require("fs"), d = process.argv[1]; let n = 0, bad = 0;
+              for (const f of fs.readdirSync(d).filter((x) => x.endsWith(".xml"))) {
+                const x = fs.readFileSync(d + "/" + f, "utf8");
+                n += +((x.match(/tests="(\d+)"/) || [])[1] || 0);
+                for (const m of x.matchAll(/<testcase name="([^"]*)" classname="([^"]*)"[^>]*>\s*<failure message="([^"]*)"/g)) {
+                  const msg = m[3].replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&amp;/g, "&");
+                  bad++; console.error("FAILED test: " + m[2] + "." + m[1] + ": " + msg.slice(0, 300));
+                }
+              }
+              console.log("unit tests: " + n + " ran, " + bad + " failed");' "app/build/test-results/$TEST_TASK" 2>> /tmp/build.err
+          fi
+          if [ "$PROFILE" = 1 ]; then
+            F=$(ls -t build/reports/profile/*.html 2>/dev/null | head -1); echo "PROFILE file: ${F:-none}"
+            [ -n "$F" ] && node "$GITHUB_WORKSPACE/self/live/profile.js" "$F" || echo "PROFILE parse failed"
+          fi
+          exit $rc
+      - name: seal the errors
+        if: failure()
+        env:
+          EMU_LIVE_KEY: ${{ secrets.EMU_LIVE_KEY }}
+        run: |
+          mkdir -p err
+          node self/live/seal-file.js /tmp/build.err err/err.bin
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: err
+          path: err/err.bin
+          retention-days: 3
+      - name: check the signature
+        if: inputs.variant == 'fast' && env.HAS_KEYS == '1'
+        run: |
+          TOOL="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner"
+          APK=app/bigbot/android/app/build/outputs/apk/fast/app-fast.apk
+          # Gradle can sign with another debug key it finds, so the link key is put on explicitly
+          find ~ -name debug.keystore -not -path '*/caches/*' 2>/dev/null | sed "s#$HOME#~#" || true
+          echo "gradle signed with $("$TOOL" verify --print-certs "$APK" | sed -n -E 's/.*SHA-256 digest: ([0-9a-f]{8}).*/\1/p' | head -1)"
+          "$TOOL" sign --ks ~/.android/debug.keystore --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --v4-signing-enabled false "$APK"
+          WANT=a0a6472872ee8a3e9b063c562a2451eca74abc16e1d33ea71ff240c558c80138
+          GOT=$("$TOOL" verify --print-certs "$APK" | sed -n -E 's/.*SHA-256 digest: ([0-9a-f]+).*/\1/p' | head -1)
+          KEY=$(keytool -list -v -keystore ~/.android/debug.keystore -storepass android 2>/dev/null | sed -n -E 's/.*SHA256: //p' | tr -d ': ' | tr 'A-F' 'a-f' | head -1)
+          echo "want ${WANT:0:8} apk ${GOT:0:8} key ${KEY:0:8} keysize $(stat -c %s ~/.android/debug.keystore)"
+          [ "$GOT" = "$WANT" ]
+      - name: seal
+        env:
+          EMU_LIVE_KEY: ${{ secrets.EMU_LIVE_KEY }}
+          APK: ${{ inputs.variant == 'fast' && 'fast/app-fast.apk' || 'debug/app-debug.apk' }}
+        run: |
+          mkdir -p out
+          node self/live/seal-file.js "app/bigbot/android/app/build/outputs/apk/$APK" out/app.bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ (inputs.variant != 'fast' || env.HAS_KEYS == '1') && 'apk' || 'apk-without-keys' }}
+          path: out/app.bin
+          compression-level: 0
+          retention-days: 3
+      - name: seal the cache
+        if: inputs.variant == 'fast'
+        continue-on-error: true
+        env:
+          EMU_LIVE_KEY: ${{ secrets.EMU_LIVE_KEY }}
+        run: |
+          cd app/bigbot/android
+          find ~/.gradle/caches -mindepth 3 -maxdepth 3 -type d -cnewer /tmp/gstart -path "$HOME/.gradle/caches/*/transforms/*" | sed "s#^$HOME/.gradle/##" > /tmp/ghl.txt
+          echo "gradle home transforms to keep: $(wc -l < /tmp/ghl.txt) dirs"
+          [ -s /tmp/ghl.txt ] && tar cf .gh-home.tar -C ~/.gradle -T /tmp/ghl.txt && ls -la .gh-home.tar | awk '{print "gh-home.tar " $5 " bytes"}'
+          tar cf /tmp/fc.tar --exclude=app/build/outputs $(ls -d .gradle build app/build .gh-home.tar 2>/dev/null)
+          rm -f .gh-home.tar
+          cd - > /dev/null
+          node self/live/seal-file.js /tmp/fc.tar fast-cache.bin
+          rm -f /tmp/fc.tar
+      - uses: actions/cache/save@v4
+        if: inputs.variant == 'fast'
+        continue-on-error: true
+        with:
+          key: app-fast-${{ github.run_id }}
+          path: fast-cache.bin
+      - name: keep only the last sealed cache
+        if: inputs.variant == 'fast'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOW: app-fast-${{ github.run_id }}
+        run: |
+          gh cache list --repo "$GITHUB_REPOSITORY" --key app-fast- --limit 20 --json key --jq '.[].key' | grep -vx "$NOW" | while read -r k; do gh cache delete "$k" --repo "$GITHUB_REPOSITORY" || true; done
+) entries"
+            rm -f app/bigbot/android/.gh-home.tar
           fi
           if [ -n "$LINK_KEYSTORE_B64" ] && [ -n "$LINK_TG_API_HASH" ] && [ -n "$LINK_PRIVATE_BASE" ]; then
             mkdir -p ~/.android app/bigbot/android/keystore
