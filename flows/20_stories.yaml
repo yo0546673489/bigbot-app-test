@@ -43,24 +43,16 @@ name: 20 stories
 - takeScreenshot: shots/20_03_viewer_later
 # a tap on the left half = the next status
 - tapOn:
-    point: "15%,45%"
+    point: "15%,50%"
 - extendedWaitUntil:
     visible: "NEVER-ON-SCREEN"
     timeout: 4000
     optional: true
 - takeScreenshot: shots/20_04_next
-# "תגובה" sits inside the reply bar button (not its own element): tap it by position
-- tapOn:
-    point: "82%,92%"
-- extendedWaitUntil:
-    visible: "NEVER-ON-SCREEN"
-    timeout: 2000
-    optional: true
-- takeScreenshot: shots/20_05_reply_box
-# close the reply box (tap the status) and go back
-- tapOn:
-    point: "50%,30%"
-- tapOn:
-    point: "94%,11%"
+# a swipe down closes the statuses
+- swipe:
+    start: "50%,30%"
+    end: "50%,85%"
+    duration: 300
 - waitForAnimationToEnd
 - takeScreenshot: shots/20_06_home_after
