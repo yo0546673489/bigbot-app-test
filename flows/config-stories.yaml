@@ -1,0 +1,6 @@
+flows:
+  - "20_stories.yaml"
+executionOrder:
+  continueOnFailure: true
+  flowsOrder:
+    - 20 stories

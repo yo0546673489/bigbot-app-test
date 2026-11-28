@@ -1,0 +1,63 @@
+appId: com.bigbotdrivers.app
+name: 20 stories
+---
+# 28/11/2026 FEAT-STORIES (claude pike-be0a40): the statuses circle in the home header instead of the "?",
+# the full-screen viewer (bars, back, logo, time ago, clip, caption, button, reply bar), next status, reply box.
+# Never sends a reply (nothing reaches Yosef's panel from a test).
+- launchApp
+- waitForAnimationToEnd:
+    timeout: 10000
+- runFlow:
+    when:
+      visible: "ביגבוט בוואטסאפ"
+    commands:
+      - tapOn: "המשך"
+      - waitForAnimationToEnd:
+          timeout: 8000
+- tapOn:
+    text: "אחר כך"
+    optional: true
+- runFlow:
+    when:
+      visible: "הבנתי"
+    commands:
+      - tapOn: "הבנתי"
+- tapOn:
+    text: "בית"
+    optional: true
+- tapOn:
+    text: "לא עכשיו"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: shots/20_01_home_circle
+- tapOn: "סטטוסים של ביגבוט"
+- extendedWaitUntil:
+    visible: "NEVER-ON-SCREEN"
+    timeout: 5000
+    optional: true
+- takeScreenshot: shots/20_02_viewer
+- extendedWaitUntil:
+    visible: "NEVER-ON-SCREEN"
+    timeout: 4000
+    optional: true
+- takeScreenshot: shots/20_03_viewer_later
+# a tap on the left half = the next status
+- tapOn:
+    point: "15%,45%"
+- extendedWaitUntil:
+    visible: "NEVER-ON-SCREEN"
+    timeout: 4000
+    optional: true
+- takeScreenshot: shots/20_04_next
+- tapOn: "תגובה"
+- extendedWaitUntil:
+    visible: "NEVER-ON-SCREEN"
+    timeout: 2000
+    optional: true
+- takeScreenshot: shots/20_05_reply_box
+# close the reply box (tap the status) and go back
+- tapOn:
+    point: "50%,30%"
+- tapOn: "חזרה"
+- waitForAnimationToEnd
+- takeScreenshot: shots/20_06_home_after
