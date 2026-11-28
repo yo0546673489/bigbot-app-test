@@ -44,67 +44,52 @@ name: 19 waze street live
     visible: ".*(בני ברק|ירושלים|פתח תקווה).*"
     timeout: 60000
     optional: true
+- tapOn:
+    text: "לא עכשיו"
+    optional: true
+- waitForAnimationToEnd
 - takeScreenshot: shots/19_01_rides
 - tapOn:
-    text: "Waze"
-    index: 0
-    optional: true
+    point: "10%,81%"
 - extendedWaitUntil:
     visible: "NEVER-ON-SCREEN"
-    timeout: 6000
+    timeout: 7000
     optional: true
-- takeScreenshot: shots/19_02_waze_0
+- takeScreenshot: shots/19_02_card2_rabi_akiva
 - tapOn:
-    point: "50%,8%"
+    point: "50%,93%"
     optional: true
 - extendedWaitUntil:
     visible: "NEVER-ON-SCREEN"
     timeout: 1500
     optional: true
-- takeScreenshot: shots/19_02_waze_0_url
+- takeScreenshot: shots/19_02_card2_rabi_akiva_bar
 - launchApp:
     stopApp: false
 - waitForAnimationToEnd:
     timeout: 5000
 - tapOn:
-    text: "Waze"
-    index: 1
+    text: "לא עכשיו"
     optional: true
+- tapOn:
+    point: "10%,50%"
 - extendedWaitUntil:
     visible: "NEVER-ON-SCREEN"
-    timeout: 6000
+    timeout: 7000
     optional: true
-- takeScreenshot: shots/19_03_waze_1
+- takeScreenshot: shots/19_03_card1_ramot
 - tapOn:
-    point: "50%,8%"
+    point: "50%,93%"
     optional: true
 - extendedWaitUntil:
     visible: "NEVER-ON-SCREEN"
     timeout: 1500
     optional: true
-- takeScreenshot: shots/19_03_waze_1_url
+- takeScreenshot: shots/19_03_card1_ramot_bar
 - launchApp:
     stopApp: false
 - waitForAnimationToEnd:
     timeout: 5000
 - tapOn:
-    text: "Waze"
-    index: 2
+    text: "לא עכשיו"
     optional: true
-- extendedWaitUntil:
-    visible: "NEVER-ON-SCREEN"
-    timeout: 6000
-    optional: true
-- takeScreenshot: shots/19_04_waze_2
-- tapOn:
-    point: "50%,8%"
-    optional: true
-- extendedWaitUntil:
-    visible: "NEVER-ON-SCREEN"
-    timeout: 1500
-    optional: true
-- takeScreenshot: shots/19_04_waze_2_url
-- launchApp:
-    stopApp: false
-- waitForAnimationToEnd:
-    timeout: 5000
