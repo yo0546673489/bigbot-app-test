@@ -55,41 +55,18 @@ name: 19 waze street live
     visible: "NEVER-ON-SCREEN"
     timeout: 7000
     optional: true
-- takeScreenshot: shots/19_02_card2_rabi_akiva
+- takeScreenshot: shots/19_02_safari
 - tapOn:
-    point: "50%,93%"
+    text: "המשך"
+    optional: true
+- tapOn:
+    text: "המשך"
+    optional: true
+- tapOn:
+    text: ".*waze.com.*"
     optional: true
 - extendedWaitUntil:
     visible: "NEVER-ON-SCREEN"
-    timeout: 1500
+    timeout: 2000
     optional: true
-- takeScreenshot: shots/19_02_card2_rabi_akiva_bar
-- launchApp:
-    stopApp: false
-- waitForAnimationToEnd:
-    timeout: 5000
-- tapOn:
-    text: "לא עכשיו"
-    optional: true
-- tapOn:
-    point: "10%,50%"
-- extendedWaitUntil:
-    visible: "NEVER-ON-SCREEN"
-    timeout: 7000
-    optional: true
-- takeScreenshot: shots/19_03_card1_ramot
-- tapOn:
-    point: "50%,93%"
-    optional: true
-- extendedWaitUntil:
-    visible: "NEVER-ON-SCREEN"
-    timeout: 1500
-    optional: true
-- takeScreenshot: shots/19_03_card1_ramot_bar
-- launchApp:
-    stopApp: false
-- waitForAnimationToEnd:
-    timeout: 5000
-- tapOn:
-    text: "לא עכשיו"
-    optional: true
+- takeScreenshot: shots/19_03_full_url
