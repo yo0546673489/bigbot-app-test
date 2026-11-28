@@ -63,7 +63,10 @@ name: 19 waze street live
     text: "המשך"
     optional: true
 - tapOn:
-    text: ".*waze.com.*"
+    point: "8%,74%"
+    optional: true
+- tapOn:
+    point: "55%,94%"
     optional: true
 - extendedWaitUntil:
     visible: "NEVER-ON-SCREEN"
