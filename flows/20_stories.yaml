@@ -49,7 +49,9 @@ name: 20 stories
     timeout: 4000
     optional: true
 - takeScreenshot: shots/20_04_next
-- tapOn: "תגובה"
+# "תגובה" sits inside the reply bar button (not its own element): tap it by position
+- tapOn:
+    point: "82%,92%"
 - extendedWaitUntil:
     visible: "NEVER-ON-SCREEN"
     timeout: 2000
@@ -58,6 +60,7 @@ name: 20 stories
 # close the reply box (tap the status) and go back
 - tapOn:
     point: "50%,30%"
-- tapOn: "חזרה"
+- tapOn:
+    point: "94%,11%"
 - waitForAnimationToEnd
 - takeScreenshot: shots/20_06_home_after
