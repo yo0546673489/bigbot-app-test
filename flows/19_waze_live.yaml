@@ -1,0 +1,110 @@
+appId: com.bigbotdrivers.app
+name: 19 waze street live
+---
+# 28/11/2026 WAZE-STREET live check (claude c4782c): tap Waze on live ride cards, the screenshot must show waze.com/ul?q=<street>, <city>&navigate=yes.
+# 16/11/2026 — iPhone support complaints: rides that arrive live must be in the list,
+# the list must refresh after the app was in the background, each ride once, the card shows
+# the "לבקש ב" number, and the Telegram card opens. Server side: FIX-APNS-AFTER-ACK +
+# FIX-PRICE-FIRST-LINE (production ca037ce92). App: claude/ios-card-request-phone.
+- launchApp
+- waitForAnimationToEnd:
+    timeout: 10000
+- runFlow:
+    when:
+      visible: "ביגבוט בוואטסאפ"
+    commands:
+      - tapOn: "המשך"
+      - waitForAnimationToEnd:
+          timeout: 8000
+- tapOn:
+    text: "אחר כך"
+    optional: true
+- runFlow:
+    when:
+      visible: "הבנתי"
+    commands:
+      - tapOn: "הבנתי"
+- tapOn:
+    text: "בית"
+    optional: true
+- takeScreenshot: shots/15_01_home
+# the app tour offer covers the availability switch
+- tapOn:
+    text: "לא עכשיו"
+    optional: true
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "לא פנוי"
+    commands:
+      - tapOn:
+          point: "12%,17%"
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: ".*(בני ברק|ירושלים|פתח תקווה).*"
+    timeout: 60000
+    optional: true
+- takeScreenshot: shots/19_01_rides
+- tapOn:
+    text: "Waze"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "NEVER-ON-SCREEN"
+    timeout: 6000
+    optional: true
+- takeScreenshot: shots/19_02_waze_0
+- tapOn:
+    point: "50%,8%"
+    optional: true
+- extendedWaitUntil:
+    visible: "NEVER-ON-SCREEN"
+    timeout: 1500
+    optional: true
+- takeScreenshot: shots/19_02_waze_0_url
+- launchApp:
+    stopApp: false
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "Waze"
+    index: 1
+    optional: true
+- extendedWaitUntil:
+    visible: "NEVER-ON-SCREEN"
+    timeout: 6000
+    optional: true
+- takeScreenshot: shots/19_03_waze_1
+- tapOn:
+    point: "50%,8%"
+    optional: true
+- extendedWaitUntil:
+    visible: "NEVER-ON-SCREEN"
+    timeout: 1500
+    optional: true
+- takeScreenshot: shots/19_03_waze_1_url
+- launchApp:
+    stopApp: false
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "Waze"
+    index: 2
+    optional: true
+- extendedWaitUntil:
+    visible: "NEVER-ON-SCREEN"
+    timeout: 6000
+    optional: true
+- takeScreenshot: shots/19_04_waze_2
+- tapOn:
+    point: "50%,8%"
+    optional: true
+- extendedWaitUntil:
+    visible: "NEVER-ON-SCREEN"
+    timeout: 1500
+    optional: true
+- takeScreenshot: shots/19_04_waze_2_url
+- launchApp:
+    stopApp: false
+- waitForAnimationToEnd:
+    timeout: 5000

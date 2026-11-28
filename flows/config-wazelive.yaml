@@ -1,0 +1,6 @@
+flows:
+  - "19_waze_live.yaml"
+executionOrder:
+  continueOnFailure: true
+  flowsOrder:
+    - 19 waze street live
