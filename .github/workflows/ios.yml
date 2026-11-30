@@ -48,25 +48,61 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # SPEED-IOS (30/11/2026): the native part of the app (Xcode compile, ~25 min) changes only when a file
+      # OUTSIDE src/ changes (packages, app.json/app.config.js, plugins, modules, assets) or Xcode changes.
+      # It is kept sealed in the cache under a hash of exactly those files; on a hit only the JavaScript is
+      # bundled again (both variants differ only in JS: EXPO_PUBLIC_SOLO_FAKE) and put into the kept app.
+      - id: nk
+        working-directory: app/bigbot/mobile
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1); echo "xcode: $X"; [ -n "$X" ] && sudo xcode-select -s "$X"
+          K=$( (xcodebuild -version | head -1; find . -type f -not -path './src/*' -not -path './node_modules/*' -not -name '*.md' | LC_ALL=C sort | while read -r p; do echo "$p $(shasum -a 256 < "$p" | cut -c1-64)"; done) | shasum -a 256 | cut -c1-40)
+          echo "native key $K"; echo "key=ios-native-$K" >> "$GITHUB_OUTPUT"
+      - id: native
+        uses: actions/cache/restore@v4
+        with:
+          key: ${{ steps.nk.outputs.key }}
+          path: ios-native.bin
       - name: build for the simulator
         working-directory: app/bigbot/mobile
         env:
           EXPO_PUBLIC_SOLO_FAKE: ${{ matrix.variant == 'solofake' && '1' || '' }}
           # Telegram key (same secret as the Android link build) so TDLib can log in here too
           TG_API_HASH: ${{ secrets.LINK_TG_API_HASH }}
+          EMU_LIVE_KEY: ${{ secrets.EMU_LIVE_KEY }}
+          HIT: ${{ steps.native.outputs.cache-hit }}
         run: |
           set -x
-          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1); echo "xcode: $X"; [ -n "$X" ] && sudo xcode-select -s "$X"; xcodebuild -version
+          xcodebuild -version
           git -C ../.. log -1 --format="%h %s"
           npm ci --no-audit --no-fund
+          # set -e does not work inside an "if", so every line stops the fast path on its own failure
+          fast_js() {
+            mkdir -p /tmp/native && node "$GITHUB_WORKSPACE/live/unseal-file.js" "$GITHUB_WORKSPACE/ios-native.bin" /tmp/native.tgz || return 1
+            tar -xzf /tmp/native.tgz -C /tmp/native && rm -f /tmp/native.tgz || return 1
+            APP=$(ls -d /tmp/native/*.app | head -1); [ -n "$APP" ] && [ -f "$APP/main.jsbundle" ] || return 1
+            ENTRY=$(node -e "require('expo/scripts/resolveAppEntry')" "$PWD" ios absolute | tail -n 1); [ -f "$ENTRY" ] || return 1
+            npx expo export:embed --platform ios --dev false --reset-cache --entry-file "$ENTRY" --bundle-output /tmp/main.js --assets-dest "$APP" || return 1
+            HC=$(find node_modules -path '*osx-bin/hermesc' -type f | head -1); echo "hermesc: ${HC:-none}"
+            if [ -n "$HC" ]; then "$HC" -emit-binary -O -w -out "$APP/main.jsbundle" /tmp/main.js || return 1; else cp /tmp/main.js "$APP/main.jsbundle" || return 1; fi
+            tar -czf "$GITHUB_WORKSPACE/sim-app.tar.gz" -C "$(dirname "$APP")" "$(basename "$APP")" || return 1
+          }
+          if [ "$HIT" = true ] && fast_js; then echo "NATIVE CACHE HIT: only the JavaScript was built"; exit 0; fi
+          echo "NATIVE CACHE MISS: full build"
           CI=1 npx expo prebuild -p ios --clean
           cd ios
           WS=$(ls -d *.xcworkspace | head -1); SCHEME=${WS%.xcworkspace}
-          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tail -200
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator             -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tail -200
           APP=$(find build/Build/Products -maxdepth 2 -name "*.app" | head -1); echo "$APP"
           [ -n "$APP" ] || exit 1
           tar -czf "$GITHUB_WORKSPACE/sim-app.tar.gz" -C "$(dirname "$APP")" "$(basename "$APP")"
+          if [ "${{ matrix.variant }}" = main ]; then node "$GITHUB_WORKSPACE/live/seal-file.js" "$GITHUB_WORKSPACE/sim-app.tar.gz" "$GITHUB_WORKSPACE/ios-native.bin"; fi
+      - uses: actions/cache/save@v4
+        if: steps.native.outputs.cache-hit != 'true' && matrix.variant == 'main'
+        continue-on-error: true
+        with:
+          key: ${{ steps.nk.outputs.key }}
+          path: ios-native.bin
       - uses: ./.github/actions/seal-upload
         with:
           name: sim-app-${{ matrix.variant }}
@@ -80,7 +116,7 @@ jobs:
     timeout-minutes: 80
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 5
       matrix:
         part:
           - { name: home, app: main, flows: flows/config-home.yaml, login: '1' }
