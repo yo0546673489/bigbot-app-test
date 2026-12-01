@@ -49,10 +49,24 @@ name: 20 stories
     timeout: 4000
     optional: true
 - takeScreenshot: shots/20_04_next
-# a swipe down closes the statuses
-- swipe:
-    start: "50%,30%"
-    end: "50%,85%"
-    duration: 300
+# round 9 (01/12): "תגובה" at the bottom opens the reply box (never sent from a test)
+- tapOn:
+    point: "75%,92%"
+- extendedWaitUntil:
+    visible: "NEVER-ON-SCREEN"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/20_05_reply_box
+# a touch on the status closes the reply box only
+- tapOn:
+    point: "50%,35%"
+- extendedWaitUntil:
+    visible: "NEVER-ON-SCREEN"
+    timeout: 2000
+    optional: true
+- takeScreenshot: shots/20_05b_reply_closed
+# the back button under the bars closes the statuses
+- tapOn:
+    point: "92%,11%"
 - waitForAnimationToEnd
 - takeScreenshot: shots/20_06_home_after
