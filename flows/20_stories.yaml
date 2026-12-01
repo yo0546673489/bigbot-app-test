@@ -28,6 +28,14 @@ name: 20 stories
 - tapOn:
     text: "לא עכשיו"
     optional: true
+# the tour offer can pop up a few seconds after home opens and cover the circle
+- extendedWaitUntil:
+    visible: "לא עכשיו"
+    timeout: 8000
+    optional: true
+- tapOn:
+    text: "לא עכשיו"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: shots/20_01_home_circle
 - tapOn: "סטטוסים של ביגבוט"
