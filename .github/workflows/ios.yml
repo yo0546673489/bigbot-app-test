@@ -16,21 +16,72 @@ on:
         default: ''
   push:
     branches: [main]
-    paths: ['ios/**', 'flows/**', '.github/workflows/ios.yml']
+    # only an explicit push of build-ref.txt runs all parts. A flow/script fix is run with a dispatch of its part
+    # (01/12/2026: the push and the dispatch of the same fix ran together, and parts nobody asked for took the queue).
+    paths: ['ios/build-ref.txt']
+# The same request again (same app branch, same parts) replaces the older run. Different requests never cancel each other.
+concurrency:
+  group: ios-${{ github.ref }}-${{ inputs.app_ref || github.sha }}-${{ inputs.parts || 'all' }}-${{ inputs.reuse_run_id }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+  actions: read
 jobs:
+  plan:
+    # Which parts and which app variants this run needs. Only those get a Mac (5 at a time on the free plan);
+    # before, a part nobody asked for still waited for a Mac just to skip itself.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      parts: ${{ steps.p.outputs.parts }}
+      variants: ${{ steps.p.outputs.variants }}
+    steps:
+      - id: p
+        env:
+          WANT: ${{ inputs.parts }}
+        run: |
+          cat > parts.json <<'JSON'
+          [
+            {"name":"home","app":"main","flows":"flows/config-home.yaml","login":"1"},
+            {"name":"nav","app":"main","flows":"flows/config-nav.yaml","login":"1"},
+            {"name":"settings","app":"main","flows":"flows/config-settings.yaml","login":"1"},
+            {"name":"deep","app":"main","flows":"flows/config-deep.yaml","login":"1"},
+            {"name":"newfeat","app":"main","flows":"flows/config-newfeat.yaml","login":"1"},
+            {"name":"solo","app":"solofake","flows":"flows/config-solo.yaml","login":"0"},
+            {"name":"help","app":"solofake","flows":"flows/config-help.yaml","login":"0"},
+            {"name":"popup","app":"solofake","flows":"flows/config-popup.yaml","login":"0"},
+            {"name":"catchup","app":"main","flows":"flows/config-catchup.yaml","login":"1"},
+            {"name":"live","app":"main","flows":"flows/config-live.yaml","login":"1"},
+            {"name":"wazelive","app":"main","flows":"flows/config-wazelive.yaml","login":"1"},
+            {"name":"groupphone","app":"solofake","flows":"flows/config-groupphone.yaml","login":"0"},
+            {"name":"motion","app":"main","flows":"flows/config-motion.yaml","login":"1","record":"1"},
+            {"name":"stories","app":"main","flows":"flows/config-stories.yaml","login":"1"}
+          ]
+          JSON
+          node -e '
+            const all = JSON.parse(require("fs").readFileSync("parts.json", "utf8"));
+            const want = (process.env.WANT || "").split(",").map((x) => x.trim()).filter(Boolean);
+            const bad = want.filter((w) => !all.some((p) => p.name === w));
+            if (bad.length) { console.log("::error::unknown parts: " + bad.join(", ") + ". Known: " + all.map((p) => p.name).join(",")); process.exit(1); }
+            const parts = want.length ? all.filter((p) => want.includes(p.name)) : all;
+            const nl = String.fromCharCode(10);
+            const out = "parts=" + JSON.stringify(parts) + nl + "variants=" + JSON.stringify([...new Set(parts.map((p) => p.app))]) + nl;
+            require("fs").appendFileSync(process.env.GITHUB_OUTPUT, out); console.log(out);
+          '
   build:
     # Builds the iPhone SIMULATOR app from the private app repo (read-only deploy key) — no signing.
     # variant main    = the normal app (driver part against the real server, demo account).
     # variant solofake = same code with EXPO_PUBLIC_SOLO_FAKE=1: the solo-dispatcher module answers
     #                    from its in-memory fake (api/soloFake.ts) so every solo screen can be tapped
     #                    without a real solo account. Test-only, never shipped.
+    needs: plan
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.reuse_run_id == '' }}
     runs-on: macos-15
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        variant: [main, solofake]
+        variant: ${{ fromJSON(needs.plan.outputs.variants) }}
     steps:
       - uses: actions/checkout@v4
       - id: ref
@@ -49,20 +100,28 @@ jobs:
         with:
           node-version: 22
       # SPEED-IOS (30/11/2026): the native part of the app (Xcode compile, ~25 min) changes only when a file
-      # OUTSIDE src/ changes (packages, app.json/app.config.js, plugins, modules, assets) or Xcode changes.
-      # It is kept sealed in the cache under a hash of exactly those files; on a hit only the JavaScript is
+      # OUTSIDE src/ changes (packages, app.json/app.config.js, plugins, modules, fonts, icons) or Xcode changes.
+      # assets/img and assets/video are only require()d by JavaScript, so export:embed copies them on a hit too.
+      # It is kept sealed as an artifact for 30 days under a hash of exactly those files (until 02/12/2026 in the Actions
+      # cache, where the Android builds pushed it out of the 10 GB within a day); on a hit only the JavaScript is
       # bundled again (both variants differ only in JS: EXPO_PUBLIC_SOLO_FAKE) and put into the kept app.
       - id: nk
         working-directory: app/bigbot/mobile
         run: |
           X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1); echo "xcode: $X"; [ -n "$X" ] && sudo xcode-select -s "$X"
-          K=$( (xcodebuild -version | head -1; find . -type f -not -path './src/*' -not -path './node_modules/*' -not -name '*.md' | LC_ALL=C sort | while read -r p; do echo "$p $(shasum -a 256 < "$p" | cut -c1-64)"; done) | shasum -a 256 | cut -c1-40)
+          K=$( (xcodebuild -version | head -1; find . -type f -not -path './src/*' -not -path './node_modules/*' -not -path './assets/img/*' -not -path './assets/video/*' -not -path './scripts/tg-engine-sim/*' -not -name '*.md' -not -name eslint.config.js -not -name LICENSE | LC_ALL=C sort | while read -r p; do echo "$p $(shasum -a 256 < "$p" | cut -c1-64)"; done) | shasum -a 256 | cut -c1-40)
           echo "native key $K"; echo "key=ios-native-$K" >> "$GITHUB_OUTPUT"
+      # only an artifact made by this repo (not a fork); it is sealed with EMU_LIVE_KEY, so a foreign file cannot be opened anyway
       - id: native
-        uses: actions/cache/restore@v4
-        with:
-          key: ${{ steps.nk.outputs.key }}
-          path: ios-native.bin
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEY: ${{ steps.nk.outputs.key }}
+        run: |
+          ID=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$KEY&per_page=20" --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_repository_id == .workflow_run.repository_id)][0].id // empty' || true)
+          if [ -n "$ID" ] && gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ID/zip" > ios-native.zip && unzip -qo ios-native.zip ios-native.bin; then
+            echo "cache-hit=true" >> "$GITHUB_OUTPUT"; echo "kept native app: artifact $ID"
+          else echo "no kept native app for $KEY"; rm -f ios-native.bin; fi
+          rm -f ios-native.zip
       - name: build for the simulator
         working-directory: app/bigbot/mobile
         env:
@@ -96,13 +155,15 @@ jobs:
           APP=$(find build/Build/Products -maxdepth 2 -name "*.app" | head -1); echo "$APP"
           [ -n "$APP" ] || exit 1
           tar -czf "$GITHUB_WORKSPACE/sim-app.tar.gz" -C "$(dirname "$APP")" "$(basename "$APP")"
-          if [ "${{ matrix.variant }}" = main ]; then node "$GITHUB_WORKSPACE/live/seal-file.js" "$GITHUB_WORKSPACE/sim-app.tar.gz" "$GITHUB_WORKSPACE/ios-native.bin"; fi
-      - uses: actions/cache/save@v4
-        if: steps.native.outputs.cache-hit != 'true' && matrix.variant == 'main'
+          if [ "${{ matrix.variant }}" = "${{ fromJSON(needs.plan.outputs.variants)[0] }}" ]; then node "$GITHUB_WORKSPACE/live/seal-file.js" "$GITHUB_WORKSPACE/sim-app.tar.gz" "$GITHUB_WORKSPACE/ios-native.bin"; fi
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('ios-native.bin') != '' && steps.native.outputs.cache-hit != 'true'
         continue-on-error: true
         with:
-          key: ${{ steps.nk.outputs.key }}
+          name: ${{ steps.nk.outputs.key }}
           path: ios-native.bin
+          compression-level: 0
+          retention-days: 30
       - uses: ./.github/actions/seal-upload
         with:
           name: sim-app-${{ matrix.variant }}
@@ -110,43 +171,24 @@ jobs:
           key: ${{ secrets.EMU_LIVE_KEY }}
           retention-days: 5
   test:
-    needs: build
-    if: ${{ always() }}
+    needs: [plan, build]
+    # runs when build was skipped (reuse_run_id) and when one variant failed, but not after a cancel
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: macos-15
     timeout-minutes: 80
     strategy:
       fail-fast: false
       max-parallel: 5
       matrix:
-        part:
-          - { name: home, app: main, flows: flows/config-home.yaml, login: '1' }
-          - { name: nav, app: main, flows: flows/config-nav.yaml, login: '1' }
-          - { name: settings, app: main, flows: flows/config-settings.yaml, login: '1' }
-          - { name: deep, app: main, flows: flows/config-deep.yaml, login: '1' }
-          - { name: newfeat, app: main, flows: flows/config-newfeat.yaml, login: '1' }
-          - { name: solo, app: solofake, flows: flows/config-solo.yaml, login: '0' }
-          - { name: help, app: solofake, flows: flows/config-help.yaml, login: '0' }
-          - { name: popup, app: solofake, flows: flows/config-popup.yaml, login: '0' }
-          - { name: catchup, app: main, flows: flows/config-catchup.yaml, login: '1' }
-          - { name: live, app: main, flows: flows/config-live.yaml, login: '1' }
-          - { name: wazelive, app: main, flows: flows/config-wazelive.yaml, login: '1' }
-          - { name: groupphone, app: solofake, flows: flows/config-groupphone.yaml, login: '0' }
-          - { name: motion, app: main, flows: flows/config-motion.yaml, login: '1', record: '1' }
-          - { name: stories, app: main, flows: flows/config-stories.yaml, login: '1' }
+        part: ${{ fromJSON(needs.plan.outputs.parts) }}
     steps:
       - uses: actions/checkout@v4
-      - id: want
-        run: |
-          P="${{ inputs.parts }}"
-          if [ -z "$P" ] || echo ",$P," | grep -q ",${{ matrix.part.name }},"; then echo "run=1" >> "$GITHUB_OUTPUT"; else echo "run=0" >> "$GITHUB_OUTPUT"; fi
       - uses: ./.github/actions/open-artifact
-        if: steps.want.outputs.run == '1'
         with:
           name: sim-app-${{ matrix.part.app }}
           key: ${{ secrets.EMU_LIVE_KEY }}
           run-id: ${{ github.event_name == 'workflow_dispatch' && inputs.reuse_run_id || '' }}
       - name: iPhone simulator
-        if: steps.want.outputs.run == '1'
         timeout-minutes: 70
         env:
           DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
@@ -158,10 +200,10 @@ jobs:
           RECORD: ${{ matrix.part.record || '0' }}
         run: bash ios/run.sh
       - name: collect screenshots
-        if: always() && steps.want.outputs.run == '1'
+        if: always()
         run: bash ios/collect.sh
       - uses: ./.github/actions/seal-upload
-        if: always() && steps.want.outputs.run == '1'
+        if: always()
         with:
           name: shots-ios-${{ matrix.part.name }}
           path: shots
