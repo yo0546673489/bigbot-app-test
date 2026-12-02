@@ -1,8 +1,10 @@
 flows:
   - "09_solo.yaml"
   - "10_solo_guide.yaml"
+  - "21_solo_upgrades.yaml"
 executionOrder:
   continueOnFailure: true
   flowsOrder:
+    - 21 solo upgrades (fake data)
     - 09 solo dispatcher (fake data)
     - 10 solo guide (fake data)

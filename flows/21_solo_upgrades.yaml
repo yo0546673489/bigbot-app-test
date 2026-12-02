@@ -1,0 +1,68 @@
+appId: com.bigbotdrivers.app
+name: 21 solo upgrades (fake data)
+---
+- launchApp:
+    permissions:
+      all: allow
+- tapOn:
+    text: "דלג"
+    optional: true
+- openLink: "bigbot://solo/preview?open=home"
+- tapOn:
+    text: "(פתיחה|Open|פתח)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- openLink: "bigbot://solo/chats"
+- tapOn:
+    text: "(פתיחה|Open|פתח)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: shots/21_01_chats
+- tapOn:
+    point: "50%,25%"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: shots/21_02_chat_header
+- tapOn:
+    text: ".*(לחץ לפרטים|לחץ לפרטי הנהג).*"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: shots/21_03_driver_page
+- assertVisible: "פרטי הנהג"
+- tapOn: "חסום פניות"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: shots/21_04_block_ask
+- tapOn:
+    text: "חסום פניות"
+    index: 1
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: shots/21_05_blocked
+- openLink: "bigbot://solo/strangers"
+- tapOn:
+    text: "(פתיחה|Open|פתח)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: shots/21_06_strangers
+- openLink: "bigbot://solo/settings"
+- tapOn:
+    text: "(פתיחה|Open|פתח)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- scrollUntilVisible:
+    element: "קבוצות משותפות בצ'אט"
+    optional: true
+- takeScreenshot: shots/21_07_settings
+- openLink: "bigbot://solo/groups"
+- tapOn:
+    text: "(פתיחה|Open|פתח)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: shots/21_08_groups
