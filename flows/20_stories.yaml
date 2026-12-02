@@ -49,9 +49,9 @@ name: 20 stories
     timeout: 4000
     optional: true
 - takeScreenshot: shots/20_03_viewer_later
-# a tap on the left half = the next status
+# round 10 (02/12): a tap on the right half = the next status
 - tapOn:
-    point: "15%,50%"
+    point: "85%,50%"
 - extendedWaitUntil:
     visible: "NEVER-ON-SCREEN"
     timeout: 4000
