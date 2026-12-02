@@ -186,7 +186,7 @@ name: 00 login
                       point: "33%,61%"
 # BOT-CONTACT-EXPIRY: the one-time "ביגבוט בוואטסאפ" screen of a first login. Photograph it, then "המשך".
 - extendedWaitUntil:
-    visible: ".*(בית|ראשי|פנוי|ביגבוט בוואטסאפ).*"
+    visible: ".*(בית|ראשי|פנוי|ביגבוט בוואטסאפ|לא עכשיו).*"
     timeout: 45000
     optional: true
 - runFlow:
@@ -197,6 +197,13 @@ name: 00 login
       - tapOn: "המשך"
       - waitForAnimationToEnd:
           timeout: 8000
+# The tour offer may already cover home here (an open modal hides home from the test driver on iPhone).
+- runFlow:
+    when:
+      visible: "לא עכשיו"
+    commands:
+      - tapOn: "לא עכשיו"
+      - waitForAnimationToEnd
 - extendedWaitUntil:
     visible: ".*(בית|ראשי|פנוי).*"
     timeout: 45000
