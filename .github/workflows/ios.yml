@@ -18,7 +18,48 @@ on:
     branches: [main]
     paths: ['ios/**', 'flows/**', '.github/workflows/ios.yml']
 jobs:
+  # Only the asked parts get a Mac (every part used to take one just to skip itself; 03/12/2026 that blocked a run
+  # for hours). An unknown part name fails here at once. A new part is added to this list.
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      parts: ${{ steps.p.outputs.parts }}
+      variants: ${{ steps.p.outputs.variants }}
+    steps:
+      - id: p
+        env:
+          WANT: ${{ inputs.parts }}
+          ALL: |
+            [
+              {"name": "home", "app": "main", "flows": "flows/config-home.yaml", "login": "1"},
+              {"name": "nav", "app": "main", "flows": "flows/config-nav.yaml", "login": "1"},
+              {"name": "settings", "app": "main", "flows": "flows/config-settings.yaml", "login": "1"},
+              {"name": "deep", "app": "main", "flows": "flows/config-deep.yaml", "login": "1"},
+              {"name": "newfeat", "app": "main", "flows": "flows/config-newfeat.yaml", "login": "1"},
+              {"name": "solo", "app": "solofake", "flows": "flows/config-solo.yaml", "login": "0"},
+              {"name": "help", "app": "solofake", "flows": "flows/config-help.yaml", "login": "0"},
+              {"name": "popup", "app": "solofake", "flows": "flows/config-popup.yaml", "login": "0"},
+              {"name": "catchup", "app": "main", "flows": "flows/config-catchup.yaml", "login": "1"},
+              {"name": "live", "app": "main", "flows": "flows/config-live.yaml", "login": "1"},
+              {"name": "wazelive", "app": "main", "flows": "flows/config-wazelive.yaml", "login": "1"},
+              {"name": "groupphone", "app": "solofake", "flows": "flows/config-groupphone.yaml", "login": "0"},
+              {"name": "price", "app": "solofake", "flows": "flows/config-price.yaml", "login": "0"},
+              {"name": "motion", "app": "main", "flows": "flows/config-motion.yaml", "login": "1", "record": "1"},
+              {"name": "stories", "app": "main", "flows": "flows/config-stories.yaml", "login": "1"}
+            ]
+        run: |
+          node -e '
+            const all = JSON.parse(process.env.ALL), want = (process.env.WANT || "").split(",").map((x) => x.trim()).filter(Boolean);
+            const bad = want.filter((w) => !all.some((p) => p.name === w));
+            if (bad.length) { console.error("unknown part: " + bad); process.exit(1); }
+            const parts = want.length ? all.filter((p) => want.includes(p.name)) : all;
+            const variants = ["main", "solofake"].filter((v) => parts.some((p) => p.app === v));
+            require("fs").appendFileSync(process.env.GITHUB_OUTPUT, "parts=" + JSON.stringify(parts) + "
+variants=" + JSON.stringify(variants) + "
+");
+          '
   build:
+    needs: plan
     # Builds the iPhone SIMULATOR app from the private app repo (read-only deploy key) — no signing.
     # variant main    = the normal app (driver part against the real server, demo account).
     # variant solofake = same code with EXPO_PUBLIC_SOLO_FAKE=1: the solo-dispatcher module answers
@@ -30,7 +71,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [main, solofake]
+        variant: ${{ fromJSON(needs.plan.outputs.variants) }}
     steps:
       - uses: actions/checkout@v4
       - id: ref
@@ -96,9 +137,9 @@ jobs:
           APP=$(find build/Build/Products -maxdepth 2 -name "*.app" | head -1); echo "$APP"
           [ -n "$APP" ] || exit 1
           tar -czf "$GITHUB_WORKSPACE/sim-app.tar.gz" -C "$(dirname "$APP")" "$(basename "$APP")"
-          if [ "${{ matrix.variant }}" = main ]; then node "$GITHUB_WORKSPACE/live/seal-file.js" "$GITHUB_WORKSPACE/sim-app.tar.gz" "$GITHUB_WORKSPACE/ios-native.bin"; fi
+          if [ "${{ strategy.job-index }}" = 0 ]; then node "$GITHUB_WORKSPACE/live/seal-file.js" "$GITHUB_WORKSPACE/sim-app.tar.gz" "$GITHUB_WORKSPACE/ios-native.bin"; fi
       - uses: actions/cache/save@v4
-        if: steps.native.outputs.cache-hit != 'true' && matrix.variant == 'main'
+        if: steps.native.outputs.cache-hit != 'true' && strategy.job-index == 0
         continue-on-error: true
         with:
           key: ${{ steps.nk.outputs.key }}
@@ -110,30 +151,15 @@ jobs:
           key: ${{ secrets.EMU_LIVE_KEY }}
           retention-days: 5
   test:
-    needs: build
-    if: ${{ always() }}
+    needs: [plan, build]
+    if: ${{ always() && needs.plan.result == 'success' }}
     runs-on: macos-15
     timeout-minutes: 80
     strategy:
       fail-fast: false
       max-parallel: 5
       matrix:
-        part:
-          - { name: home, app: main, flows: flows/config-home.yaml, login: '1' }
-          - { name: nav, app: main, flows: flows/config-nav.yaml, login: '1' }
-          - { name: settings, app: main, flows: flows/config-settings.yaml, login: '1' }
-          - { name: deep, app: main, flows: flows/config-deep.yaml, login: '1' }
-          - { name: newfeat, app: main, flows: flows/config-newfeat.yaml, login: '1' }
-          - { name: solo, app: solofake, flows: flows/config-solo.yaml, login: '0' }
-          - { name: help, app: solofake, flows: flows/config-help.yaml, login: '0' }
-          - { name: popup, app: solofake, flows: flows/config-popup.yaml, login: '0' }
-          - { name: catchup, app: main, flows: flows/config-catchup.yaml, login: '1' }
-          - { name: live, app: main, flows: flows/config-live.yaml, login: '1' }
-          - { name: wazelive, app: main, flows: flows/config-wazelive.yaml, login: '1' }
-          - { name: groupphone, app: solofake, flows: flows/config-groupphone.yaml, login: '0' }
-          - { name: price, app: solofake, flows: flows/config-price.yaml, login: '0' }
-          - { name: motion, app: main, flows: flows/config-motion.yaml, login: '1', record: '1' }
-          - { name: stories, app: main, flows: flows/config-stories.yaml, login: '1' }
+        part: ${{ fromJSON(needs.plan.outputs.parts) }}
     steps:
       - uses: actions/checkout@v4
       - id: want
