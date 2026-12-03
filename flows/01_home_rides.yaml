@@ -61,6 +61,10 @@ name: 01 home and rides
 - tapOn:
     text: ".*(מיקום כבוי|מיקום פעיל).*"
     optional: true
+# the "turn on live location?" window covers the rides: close it
+- tapOn:
+    text: "ביטול"
+    optional: true
 - tapOn:
     text: "(Allow|Allow While Using App|Allow Once|אישור|אפשר|מותר|While using the app).*"
     optional: true
