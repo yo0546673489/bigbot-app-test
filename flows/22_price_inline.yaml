@@ -13,36 +13,64 @@ name: 22 price inline (fake data)
     optional: true
 - waitForAnimationToEnd:
     timeout: 8000
+- extendedWaitUntil:
+    visible: "פרסם עכשיו"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: "__wait_3s__"
+    timeout: 3000
+    optional: true
 - tapOn:
     point: "50%,27%"
-- inputText: "בב ים"
+- extendedWaitUntil:
+    visible: "__wait_2s__"
+    timeout: 2000
+    optional: true
+- tapOn:
+    point: "50%,27%"
 - waitForAnimationToEnd:
     timeout: 3000
+- inputText: "בב ים"
+- extendedWaitUntil:
+    visible: "__wait_2s__"
+    timeout: 2500
+    optional: true
 - takeScreenshot: shots/22_01_price
 - inputText: " בדיקה"
+- extendedWaitUntil:
+    visible: "__wait_2s__"
+    timeout: 1500
+    optional: true
 - takeScreenshot: shots/22_02_more_words
-- eraseText: 14
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: shots/22_03_erased_all
 - eraseText: 30
 - inputText: "בב ים"
-- waitForAnimationToEnd:
-    timeout: 2000
+- extendedWaitUntil:
+    visible: "__wait_2s__"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/22_03_again
 - eraseText: 2
 - inputText: "50"
-- waitForAnimationToEnd:
+- extendedWaitUntil:
+    visible: "__wait_2s__"
     timeout: 2000
+    optional: true
 - takeScreenshot: shots/22_04_changed
+- eraseText: 3
+- extendedWaitUntil:
+    visible: "__wait_2s__"
+    timeout: 2000
+    optional: true
+- takeScreenshot: shots/22_04b_erased
 - openLink: "bigbot://solo/preview?open=settings"
 - tapOn:
     text: "(פתיחה|Open|פתח)"
     optional: true
 - waitForAnimationToEnd:
     timeout: 6000
-- scrollUntilVisible:
-    element:
-      text: "מחיר אוטומטי"
-    direction: DOWN
-    optional: true
+- swipe:
+    start: "50%,65%"
+    end: "50%,25%"
+- waitForAnimationToEnd:
+    timeout: 3000
 - takeScreenshot: shots/22_05_settings
