@@ -42,11 +42,11 @@ name: 21 solo upgrades (fake data)
       - takeScreenshot: shots/21_04_block_ask
       - tapOn:
           text: "חסום פניות"
-          index: 1
-          optional: true
+          index: 0
       - waitForAnimationToEnd:
           timeout: 4000
       - takeScreenshot: shots/21_05_blocked
+      - assertVisible: ".*(בטל חסימה|ביטול חסימה|הסר חסימה).*"
 - openLink: "bigbot://solo/strangers"
 - tapOn:
     text: "(פתיחה|Open|פתח)"
@@ -71,3 +71,13 @@ name: 21 solo upgrades (fake data)
 - waitForAnimationToEnd:
     timeout: 6000
 - takeScreenshot: shots/21_08_groups
+- scroll
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: shots/21_09_groups_end
+- tapOn:
+    text: "הוספה והסרת קבוצות"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: shots/21_10_groups_pick
