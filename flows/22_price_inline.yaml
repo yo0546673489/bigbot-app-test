@@ -1,0 +1,48 @@
+appId: com.bigbotdrivers.app
+name: 22 price inline (fake data)
+---
+- launchApp:
+    permissions:
+      all: allow
+- tapOn:
+    text: "דלג"
+    optional: true
+- openLink: "bigbot://solo/preview?open=publish"
+- tapOn:
+    text: "(פתיחה|Open|פתח)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- tapOn:
+    point: "50%,27%"
+- inputText: "בב ים"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: shots/22_01_price
+- inputText: " בדיקה"
+- takeScreenshot: shots/22_02_more_words
+- eraseText: 14
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: shots/22_03_erased_all
+- eraseText: 30
+- inputText: "בב ים"
+- waitForAnimationToEnd:
+    timeout: 2000
+- eraseText: 2
+- inputText: "50"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: shots/22_04_changed
+- openLink: "bigbot://solo/preview?open=settings"
+- tapOn:
+    text: "(פתיחה|Open|פתח)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- scrollUntilVisible:
+    element:
+      text: "מחיר אוטומטי"
+    direction: DOWN
+    optional: true
+- takeScreenshot: shots/22_05_settings

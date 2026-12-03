@@ -1,0 +1,6 @@
+flows:
+  - "22_price_inline.yaml"
+executionOrder:
+  continueOnFailure: true
+  flowsOrder:
+    - 22 price inline (fake data)
