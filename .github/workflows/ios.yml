@@ -54,9 +54,7 @@ jobs:
             if (bad.length) { console.error("unknown part: " + bad); process.exit(1); }
             const parts = want.length ? all.filter((p) => want.includes(p.name)) : all;
             const variants = ["main", "solofake"].filter((v) => parts.some((p) => p.app === v));
-            require("fs").appendFileSync(process.env.GITHUB_OUTPUT, "parts=" + JSON.stringify(parts) + "
-variants=" + JSON.stringify(variants) + "
-");
+            require("fs").appendFileSync(process.env.GITHUB_OUTPUT, "parts=" + JSON.stringify(parts) + "\nvariants=" + JSON.stringify(variants) + "\n");
           '
   build:
     needs: plan
