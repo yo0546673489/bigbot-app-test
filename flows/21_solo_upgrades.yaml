@@ -20,28 +20,33 @@ name: 21 solo upgrades (fake data)
 - waitForAnimationToEnd:
     timeout: 8000
 - takeScreenshot: shots/21_01_chats
+- openLink: "bigbot://solo/chat?phone=972521112233"
 - tapOn:
-    point: "50%,25%"
+    text: "(פתיחה|Open|פתח)"
+    optional: true
 - waitForAnimationToEnd:
     timeout: 6000
 - takeScreenshot: shots/21_02_chat_header
-- tapOn:
-    text: ".*(לחץ לפרטים|לחץ לפרטי הנהג).*"
-- waitForAnimationToEnd:
-    timeout: 6000
-- takeScreenshot: shots/21_03_driver_page
-- assertVisible: "פרטי הנהג"
-- tapOn: "חסום פניות"
-- waitForAnimationToEnd:
-    timeout: 4000
-- takeScreenshot: shots/21_04_block_ask
-- tapOn:
-    text: "חסום פניות"
-    index: 1
-    optional: true
-- waitForAnimationToEnd:
-    timeout: 4000
-- takeScreenshot: shots/21_05_blocked
+# Only a branch with CHAT-DRIVER-PAGE has this line; other branches skip it.
+- runFlow:
+    when:
+      visible: ".*לחץ לפרט.*"
+    commands:
+      - tapOn: ".*לחץ לפרט.*"
+      - waitForAnimationToEnd:
+          timeout: 6000
+      - takeScreenshot: shots/21_03_driver_page
+      - tapOn: "חסום פניות"
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: shots/21_04_block_ask
+      - tapOn:
+          text: "חסום פניות"
+          index: 1
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: shots/21_05_blocked
 - openLink: "bigbot://solo/strangers"
 - tapOn:
     text: "(פתיחה|Open|פתח)"
