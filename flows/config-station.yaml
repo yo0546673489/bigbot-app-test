@@ -1,0 +1,6 @@
+flows:
+  - "23_station.yaml"
+executionOrder:
+  continueOnFailure: true
+  flowsOrder:
+    - 23 station owner (demo station)
