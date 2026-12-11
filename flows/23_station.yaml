@@ -1,0 +1,297 @@
+appId: com.bigbotdrivers.app
+name: 23 station owner (demo station)
+---
+# STATION-RTL-CHECK (11/12/2026): the station-owner app on a real iPhone simulator, logged in to the
+# demo station of the production server (STATION_DEMO=on: answers from Redis stationdemo:* only, sends
+# nothing to anyone). Owner phone 0500000021 + the review code.
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- tapOn:
+    text: "דלג"
+    optional: true
+- openLink: "bigbot://disp-login?role=owner"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "__wait_2s__"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/23_00_login
+- tapOn:
+    below:
+      text: "מספר טלפון"
+    index: 0
+- inputText: "0500000021"
+- tapOn: "שלח לי קוד"
+- waitForAnimationToEnd:
+    timeout: 10000
+- takeScreenshot: shots/23_01_code
+- inputText: ${DEMO_CODE}
+- tapOn:
+    text: "כניסה"
+    optional: true
+- extendedWaitUntil:
+    visible: ".*(בעל תחנה|הנהגים חייבים).*"
+    timeout: 30000
+    optional: true
+- takeScreenshot: shots/23_02_after_login
+- openLink: "bigbot://owner/dashboard"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "__wait_2s__"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/23_10_dashboard
+- openLink: "bigbot://owner/rides"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "__wait_2s__"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/23_11_rides
+- openLink: "bigbot://owner/dispatchers"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "__wait_2s__"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/23_12_dispatchers
+- openLink: "bigbot://owner/drivers"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "__wait_2s__"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/23_13_drivers
+- openLink: "bigbot://owner/line"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "__wait_2s__"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/23_14_line
+- openLink: "bigbot://owner/payments"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "__wait_2s__"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/23_15_payments
+- openLink: "bigbot://owner/waves"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "__wait_2s__"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/23_16_waves
+- openLink: "bigbot://owner/categories"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "__wait_2s__"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/23_17_categories
+- openLink: "bigbot://owner/arms"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "__wait_2s__"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/23_18_arms
+- openLink: "bigbot://owner/reports"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "__wait_2s__"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/23_19_reports
+- openLink: "bigbot://owner/analytics"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "__wait_2s__"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/23_20_analytics
+- openLink: "bigbot://owner/documents"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "__wait_2s__"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/23_21_documents
+- openLink: "bigbot://owner/debts"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "__wait_2s__"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/23_22_debts
+- openLink: "bigbot://owner/billing"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "__wait_2s__"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/23_23_billing
+- openLink: "bigbot://owner/station-settings"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "__wait_2s__"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/23_24_station-settings
+- openLink: "bigbot://owner/web-portal"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "__wait_2s__"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/23_25_web-portal
+- openLink: "bigbot://owner/new-ride"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "__wait_2s__"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/23_26_new-ride
+# the drawer (side menu)
+- openLink: "bigbot://owner/dashboard"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "__wait_2s__"
+    timeout: 2500
+    optional: true
+- tapOn:
+    point: "92%,7%"
+- waitForAnimationToEnd
+- takeScreenshot: shots/23_40_drawer
+- tapOn:
+    point: "10%,50%"
+    optional: true
+# invite sheet + keyboard (Yosef 11/12: the keyboard covered the fields on Android)
+- openLink: "bigbot://owner/dispatchers"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "__wait_2s__"
+    timeout: 2500
+    optional: true
+- scrollUntilVisible:
+    element: "הזמנת סדרן בוואטסאפ"
+    optional: true
+- tapOn:
+    text: "הזמנת סדרן בוואטסאפ"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: shots/23_41_invite
+- tapOn:
+    text: "050-000-0000"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: shots/23_42_invite_keyboard
+# the quick "נסיעה חדשה" switch (STATION-QUICK-RIDE)
+- openLink: "bigbot://owner/station-settings"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "__wait_2s__"
+    timeout: 2500
+    optional: true
+- tapOn:
+    text: "כפתור נסיעה חדשה בבית"
+    optional: true
+- takeScreenshot: shots/23_43_settings_switch
+- openLink: "bigbot://owner/dashboard"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "__wait_2s__"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/23_44_home_quick_ride
