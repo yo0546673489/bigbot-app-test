@@ -269,29 +269,34 @@ name: 23 station owner (demo station)
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: shots/23_42_invite_keyboard
-# the quick "נסיעה חדשה" switch (STATION-QUICK-RIDE)
+# the quick "נסיעה חדשה" switch (STATION-QUICK-RIDE): relaunch first so the invite sheet is gone
+- stopApp
+- launchApp
+- waitForAnimationToEnd:
+    timeout: 8000
 - openLink: "bigbot://owner/station-settings"
 - tapOn:
     text: "(פתיחה|Open)"
     optional: true
 - waitForAnimationToEnd:
     timeout: 8000
-- extendedWaitUntil:
-    visible: "__wait_2s__"
-    timeout: 2500
+- scrollUntilVisible:
+    element: "כפתור נסיעה חדשה בבית"
+    direction: DOWN
     optional: true
+- takeScreenshot: shots/23_43a_settings_off
 - tapOn:
     text: "כפתור נסיעה חדשה בבית"
-    optional: true
+- waitForAnimationToEnd
 - takeScreenshot: shots/23_43_settings_switch
+- stopApp
+- launchApp
+- waitForAnimationToEnd:
+    timeout: 8000
 - openLink: "bigbot://owner/dashboard"
 - tapOn:
     text: "(פתיחה|Open)"
     optional: true
 - waitForAnimationToEnd:
     timeout: 8000
-- extendedWaitUntil:
-    visible: "__wait_2s__"
-    timeout: 2500
-    optional: true
 - takeScreenshot: shots/23_44_home_quick_ride
