@@ -2,9 +2,11 @@ flows:
   - "09_solo.yaml"
   - "10_solo_guide.yaml"
   - "21_solo_upgrades.yaml"
+  - "24_route_save.yaml"
 executionOrder:
   continueOnFailure: true
   flowsOrder:
+    - 24 solo route saves on close (fake data)
     - 21 solo upgrades (fake data)
     - 09 solo dispatcher (fake data)
     - 10 solo guide (fake data)

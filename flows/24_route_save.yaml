@@ -1,0 +1,77 @@
+appId: com.bigbotdrivers.app
+name: 24 solo route saves on close (fake data)
+---
+# ROUTE-SAVE-ON-CLOSE (16/12/2026): a group checked in the publish-route picker must reach the server when the
+# picker closes ("שמירה" in the sheet, or a tap outside it) and when he leaves with the back arrow, without the
+# big "שמירה" at the bottom. Before, 054-8434026 checked groups, closed with "סגור", left, and nothing was saved.
+- launchApp:
+    permissions:
+      all: allow
+- tapOn:
+    text: "דלג"
+    optional: true
+- openLink: "bigbot://solo/preview?open=home"
+- tapOn:
+    text: "(פתיחה|Open|פתח)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- openLink: "bigbot://solo/route"
+- tapOn:
+    text: "(פתיחה|Open|פתח)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: shots/24_01_route_open
+- assertVisible: "מסלול פרסום פעיל"
+# turn the route on: the switch alone saves by itself half a second later
+- tapOn: "מתג מסלול פרסום"
+- extendedWaitUntil:
+    visible: "מסלול הפרסום נשמר.*"
+    timeout: 8000
+- takeScreenshot: shots/24_02_switch_saved
+# stage 1: check one group, close with the sheet's own button
+- tapOn:
+    text: "הקבוצות של השלב"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- assertVisible: "קבוצות עם מספר הלקוח"
+- tapOn: "הסעות בני ברק"
+- takeScreenshot: shots/24_03_picker_checked
+- tapOn:
+    text: "שמירה"
+    index: 0
+- extendedWaitUntil:
+    visible: "מסלול הפרסום נשמר.*"
+    timeout: 8000
+- takeScreenshot: shots/24_04_picker_saved
+# leave and come back: the group is still in stage 1 (it came back from the server copy)
+- openLink: "bigbot://solo/settings"
+- waitForAnimationToEnd:
+    timeout: 5000
+- openLink: "bigbot://solo/route"
+- waitForAnimationToEnd:
+    timeout: 6000
+- assertVisible: "קבוצה 1"
+- takeScreenshot: shots/24_05_back_still_there
+# stage 2: check a group, close by tapping outside the sheet, then the back arrow at once
+- tapOn:
+    text: "הקבוצות של השלב"
+    index: 1
+- waitForAnimationToEnd:
+    timeout: 4000
+- assertVisible: "קבוצות בלי מספר"
+- tapOn: "נהגי בית שמש"
+- tapOn:
+    point: "50%,8%"
+- tapOn: "חזרה"
+- waitForAnimationToEnd:
+    timeout: 5000
+- openLink: "bigbot://solo/route"
+- waitForAnimationToEnd:
+    timeout: 6000
+- assertVisible:
+    text: "קבוצה 1"
+    index: 1
+- takeScreenshot: shots/24_06_back_arrow_saved
