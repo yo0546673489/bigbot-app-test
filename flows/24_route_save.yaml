@@ -16,6 +16,12 @@ name: 24 solo route saves on close (fake data)
     optional: true
 - waitForAnimationToEnd:
     timeout: 8000
+# the preview pushes the home screen from an effect; wait until it is really on screen, or it lands on top of the route
+- extendedWaitUntil:
+    visible: ".*מרכז הסדרן שלך.*"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
 - openLink: "bigbot://solo/route"
 - tapOn:
     text: "(פתיחה|Open|פתח)"
