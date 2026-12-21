@@ -1,0 +1,55 @@
+appId: com.bigbotdrivers.app
+name: 25 station login and code step
+---
+# STATION-AUTH-REDESIGN (21/12/2026): strict. The phone must stay in the field, the code step must open and
+# the login must reach the station home (demo station of the server, nothing is sent to anyone).
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- tapOn:
+    text: "דלג"
+    optional: true
+- openLink: "bigbot://disp-login?role=owner"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: shots/25_00_login
+- tapOn:
+    below:
+      text: "מספר טלפון"
+    index: 0
+- waitForAnimationToEnd
+- takeScreenshot: shots/25_01_field
+- inputText: "0500000021"
+- takeScreenshot: shots/25_02_typed
+- tapOn: "שלח לי קוד"
+- waitForAnimationToEnd:
+    timeout: 10000
+- takeScreenshot: shots/25_03_after_send
+- extendedWaitUntil:
+    visible: "(אפשר לשלוח שוב.*|לא קיבלתי, שלחו שוב)"
+    timeout: 15000
+- inputText: ${DEMO_CODE}
+- extendedWaitUntil:
+    visible: ".*(בעל תחנה · קוד|הנהגים חייבים).*"
+    timeout: 30000
+- takeScreenshot: shots/25_04_home
+- stopApp
+- launchApp
+- waitForAnimationToEnd:
+    timeout: 8000
+- openLink: "bigbot://station-register?phone=0500000021"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: shots/25_05_register
+- tapOn: "המשך"
+- extendedWaitUntil:
+    visible: "הקוד נשלח בוואטסאפ למספר"
+    timeout: 15000
+- takeScreenshot: shots/25_06_register_code

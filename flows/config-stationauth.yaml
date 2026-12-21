@@ -1,0 +1,6 @@
+flows:
+  - "25_station_auth.yaml"
+executionOrder:
+  continueOnFailure: true
+  flowsOrder:
+    - 25 station login and code step
