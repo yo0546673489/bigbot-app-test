@@ -53,3 +53,38 @@ name: 25 station login and code step
     visible: "הקוד נשלח בוואטסאפ למספר"
     timeout: 15000
 - takeScreenshot: shots/25_06_register_code
+# the station dispatcher: sign-up form, then the code step (the demo phone always answers "already registered",
+# so nothing is created on the server)
+- openLink: "bigbot://dispatcher-register"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: shots/25_07_disp_register
+- tapOn: "השם שלך"
+- inputText: "Demo Test"
+- tapOn: "050-000-0000"
+- inputText: "0500000021"
+- tapOn: "קיבלת אותו מבעל התחנה"
+- inputText: "TCN-3944"
+- tapOn: "הרשמת סדרן"
+- takeScreenshot: shots/25_08_disp_filled
+- scrollUntilVisible:
+    element: "שליחת בקשה לתחנה"
+    timeout: 15000
+- tapOn: "שליחת בקשה לתחנה"
+- extendedWaitUntil:
+    visible: "כניסה עם קוד"
+    timeout: 15000
+- takeScreenshot: shots/25_09_disp_code
+- openLink: "bigbot://disp-login?role=dispatcher"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "כניסה לסדרן בתחנה"
+    timeout: 15000
+- takeScreenshot: shots/25_10_disp_login
