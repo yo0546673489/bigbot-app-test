@@ -300,3 +300,46 @@ name: 23 station owner (demo station)
 - waitForAnimationToEnd:
     timeout: 8000
 - takeScreenshot: shots/23_44_home_quick_ride
+# STATION-AUTH-REDESIGN (21/12/2026): the new station signup screens. Nothing is submitted: the details
+# step is only looked at, and the code step is reached with the demo owner's phone (login mode).
+- openLink: "bigbot://owner/code-received?code=TCN-3944"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: shots/23_54_done
+- openLink: "bigbot://station-register"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: shots/23_50_register_phone
+- tapOn:
+    below:
+      text: "מספר טלפון"
+    index: 0
+- inputText: "0500000099"
+- tapOn: "פותחים תחנה בביגבוט"
+- tapOn: "המשך"
+- extendedWaitUntil:
+    visible: "התחנה שלך"
+    timeout: 10000
+    optional: true
+- takeScreenshot: shots/23_51_register_details
+- scroll
+- waitForAnimationToEnd
+- takeScreenshot: shots/23_52_register_commission
+- openLink: "bigbot://station-register?phone=0500000021"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- tapOn:
+    text: "המשך"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 10000
+- takeScreenshot: shots/23_53_register_code
