@@ -17,14 +17,14 @@ name: 25 station login and code step
 - waitForAnimationToEnd:
     timeout: 8000
 - takeScreenshot: shots/25_00_login
+# a real finger position in the middle of the field ("below the label" can hit another element here)
 - tapOn:
-    below:
-      text: "מספר טלפון"
-    index: 0
+    point: "50%,42%"
 - waitForAnimationToEnd
 - takeScreenshot: shots/25_01_field
 - inputText: "0500000021"
 - takeScreenshot: shots/25_02_typed
+- assertVisible: "0500000021"
 - tapOn: "שלח לי קוד"
 - waitForAnimationToEnd:
     timeout: 10000
