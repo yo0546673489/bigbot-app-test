@@ -23,9 +23,7 @@ name: 23 station owner (demo station)
     optional: true
 - takeScreenshot: shots/23_00_login
 - tapOn:
-    below:
-      text: "מספר טלפון"
-    index: 0
+    point: "50%,42%"
 - inputText: "0500000021"
 - tapOn: "שלח לי קוד"
 - waitForAnimationToEnd:
