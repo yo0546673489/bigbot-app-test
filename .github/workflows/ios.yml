@@ -14,6 +14,10 @@ on:
         description: 'App branch to build (empty = ios/build-ref.txt)'
         required: false
         default: ''
+      attempt:
+        description: 'Used by the retry job'
+        required: false
+        default: '1'
   push:
     branches: [main]
     paths: ['ios/**', 'flows/**', '.github/workflows/ios.yml']
@@ -194,3 +198,15 @@ jobs:
           name: shots-ios-${{ matrix.part.name }}
           path: shots
           key: ${{ secrets.EMU_LIVE_KEY }}
+  # No free Mac: GitHub cancels the job after 15 minutes. Ask again from the cloud, up to 8 times.
+  retry:
+    needs: test
+    if: ${{ always() && needs.test.result == 'cancelled' && inputs.reuse_run_id != '' && fromJSON(inputs.attempt) < 8 }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run ios.yml -R "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f app_ref="${{ inputs.app_ref }}" -f parts="${{ inputs.parts }}" -f reuse_run_id="${{ inputs.reuse_run_id }}" -f attempt="$(( ${{ inputs.attempt }} + 1 ))"
