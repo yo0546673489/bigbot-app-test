@@ -28,6 +28,22 @@ name: 00 login
       text: "מספר טלפון"
     index: 0
 - inputText: "0500000000"
+# iOS 26.5 simulator: the first tap sometimes does not focus the field and nothing is typed (the example number
+# is still shown). Tap the middle of the field and type again, up to 3 times.
+- repeat:
+    times: 3
+    while:
+      visible: "0501234567"
+    commands:
+      - tapOn:
+          point: "50%,40%"
+      - extendedWaitUntil:
+          visible: "__wait_2s__"
+          timeout: 2000
+          optional: true
+      - inputText: "0500000000"
+      - waitForAnimationToEnd
+- assertNotVisible: "0501234567"
 # New passwordless login (Android 2.11.26x): phone -> "שלחו לי קוד" -> the code.
 - runFlow:
     when:
