@@ -33,6 +33,7 @@ jobs:
         run: |
           git -C ../.. log -1 --format="%h %s"
           chmod +x gradlew
+          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8/' gradle.properties
           ./gradlew :app:assembleFast -PfastMinify=true -q
           cp app/build/outputs/apk/fast/app-fast.apk "$GITHUB_WORKSPACE/built.apk"
       - uses: ./.github/actions/seal-upload
