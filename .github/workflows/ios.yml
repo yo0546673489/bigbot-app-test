@@ -201,7 +201,7 @@ jobs:
   # No free Mac: GitHub cancels the job after 15 minutes. Ask again from the cloud, up to 8 times.
   retry:
     needs: test
-    if: ${{ always() && needs.test.result == 'cancelled' && inputs.reuse_run_id != '' && fromJSON(inputs.attempt) < 8 }}
+    if: ${{ always() && needs.test.result != 'success' && inputs.reuse_run_id != '' && fromJSON(inputs.attempt) < 8 }}
     runs-on: ubuntu-latest
     permissions:
       actions: write
@@ -209,4 +209,7 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # a test that really ran and failed has steps: that is a result, not a missing Mac
+          N=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --jq '[.jobs[]|select(.name|startswith("test"))|select((.steps|length)==0)]|length')
+          echo "jobs without a Mac: $N"; [ "$N" -gt 0 ] || exit 0
           gh workflow run ios.yml -R "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f app_ref="${{ inputs.app_ref }}" -f parts="${{ inputs.parts }}" -f reuse_run_id="${{ inputs.reuse_run_id }}" -f attempt="$(( ${{ inputs.attempt }} + 1 ))"
