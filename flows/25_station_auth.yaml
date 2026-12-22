@@ -68,12 +68,18 @@ name: 25 station login and code step
 - inputText: "0500000021"
 - tapOn: "קיבלת אותו מבעל התחנה"
 - inputText: "TCN-3944"
-- tapOn: "הרשמת סדרן"
+# the keyboard covers the button: Enter closes it (a tap on the hidden button lands on a key)
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 3000
 - takeScreenshot: shots/25_08_disp_filled
 - scrollUntilVisible:
     element: "שליחת בקשה לתחנה"
     timeout: 15000
 - tapOn: "שליחת בקשה לתחנה"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: shots/25_08b_disp_after_tap
 - extendedWaitUntil:
     visible: "כניסה עם קוד"
     timeout: 15000
