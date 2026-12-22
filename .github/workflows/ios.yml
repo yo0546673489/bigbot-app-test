@@ -154,7 +154,7 @@ jobs:
   test:
     needs: [plan, build]
     if: ${{ always() && needs.plan.result == 'success' }}
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 80
     strategy:
       fail-fast: false
