@@ -21,6 +21,8 @@ name: 01 home and rides
 - tapOn:
     text: "בית"
     optional: true
+# still on the welcome screen = the login failed; every later step would pass on nothing
+- assertNotVisible: "הרשמה"
 - takeScreenshot: shots/01_01_home
 # the availability SWITCH (left side of the status card)
 - tapOn:
