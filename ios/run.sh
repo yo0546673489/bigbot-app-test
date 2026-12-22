@@ -34,7 +34,11 @@ mrun() { # retry once when the XCTest driver is slow to start
 }
 # the login code on the simulator clipboard: the app's "הדבק קוד מוואטסאפ" button pastes it
 printf '%s' "$DEMO_CODE" | xcrun simctl pbcopy "$DEV"
-if [ "${DO_LOGIN:-1}" = "1" ]; then mrun flows/00_login.yaml; fi
+if [ "${DO_LOGIN:-1}" = "1" ]; then
+  xcrun simctl list runtimes | cat
+  xcrun simctl io "$DEV" recordVideo --codec=h264 --force shots/login.mp4 > /tmp/reclogin.log 2>&1 & LREC=$!
+  sleep 3; mrun flows/00_login.yaml; kill -INT "$LREC"; wait "$LREC" 2>/dev/null
+fi
 if [ "$LOC" = "he" ]; then
   xcrun simctl spawn "$DEV" defaults write "Apple Global Domain" AppleLanguages -array he-IL en-US
   xcrun simctl spawn "$DEV" defaults write "Apple Global Domain" AppleLocale -string he_IL
