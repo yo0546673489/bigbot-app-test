@@ -69,6 +69,11 @@ name: 01 home and rides
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: shots/01_08_action_chips_changed
+# the location question stayed open and hid the ride buttons from the rest of this flow
+- tapOn:
+    text: "ביטול"
+    optional: true
+- waitForAnimationToEnd
 - extendedWaitUntil:
     visible: ".*(בני ברק|ירושלים|פתח תקווה).*"
     timeout: 30000
