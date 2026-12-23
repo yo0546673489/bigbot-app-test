@@ -37,7 +37,11 @@ printf '%s' "$DEMO_CODE" | xcrun simctl pbcopy "$DEV"
 if [ "${DO_LOGIN:-1}" = "1" ]; then
   xcrun simctl list runtimes | cat
   xcrun simctl io "$DEV" recordVideo --codec=h264 --force shots/login.mp4 > /tmp/reclogin.log 2>&1 & LREC=$!
-  sleep 3; mrun flows/00_login.yaml; kill -INT "$LREC"; wait "$LREC" 2>/dev/null
+  sleep 3; mrun flows/00_login.yaml
+  [ "$MRC" = 0 ] || mrun flows/00_login.yaml   # one more try from a clean start
+  kill -INT "$LREC"; wait "$LREC" 2>/dev/null
+  # not logged in: every later screenshot would only show the welcome screen, and some sweeps would still "pass"
+  if [ "$MRC" != 0 ]; then echo "LOGIN FAILED"; exit 1; fi
 fi
 if [ "$LOC" = "he" ]; then
   xcrun simctl spawn "$DEV" defaults write "Apple Global Domain" AppleLanguages -array he-IL en-US
