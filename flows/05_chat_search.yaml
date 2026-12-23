@@ -147,9 +147,10 @@ name: 05 chat and search
     commands:
       - tapOn: "הבנתי"
       - waitForAnimationToEnd
-- tapOn:
-    text: "ערכת נושא לצ'אט"
-    optional: true
+- tapOn: ".*ערכת נושא.*"
+- extendedWaitUntil:
+    visible: ".*הרקע נשמר לכל השיחות.*"
+    timeout: 8000
 - waitForAnimationToEnd
 - extendedWaitUntil:
     visible: "__w__"
