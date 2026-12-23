@@ -209,7 +209,7 @@ jobs:
   retry:
     needs: [build, test]
     # A run that built its own app retries with that build; a build that got no Mac is asked again from scratch.
-    if: ${{ always() && github.event_name == 'workflow_dispatch' && needs.test.result != 'success' && (inputs.reuse_run_id != '' || needs.build.result == 'success' || needs.build.result == 'cancelled') && fromJSON(inputs.attempt) < 8 }}
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && needs.test.result != 'success' && fromJSON(inputs.attempt) < 8 }}
     runs-on: ubuntu-latest
     permissions:
       actions: write
@@ -217,8 +217,12 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # a test that really ran and failed has steps: that is a result, not a missing Mac
-          N=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --jq '[.jobs[]|select(.name|(startswith("test") or startswith("build")))|select((.steps|length)==0)]|length')
-          echo "jobs without a Mac: $N"; [ "$N" -gt 0 ] || exit 0
-          REUSE="${{ inputs.reuse_run_id }}"; [ -n "$REUSE" ] || { [ "${{ needs.build.result }}" = success ] && REUSE="$GITHUB_RUN_ID"; } || true
-          gh workflow run ios.yml -R "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f app_ref="${{ inputs.app_ref }}" -f parts="${{ inputs.parts }}" -f reuse_run_id="$REUSE" -f runner="${{ inputs.runner }}" -f attempt="$(( ${{ inputs.attempt }} + 1 ))"
+          # A job with steps really ran: that is a result, not a missing Mac. Only the parts that got no Mac are asked again.
+          J=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100")
+          NOMAC=$(echo "$J" | jq -r '[.jobs[]|select((.steps|length)==0)|select(.name|startswith("test"))|.name|capture("\\((?<p>[a-z]+),").p]|join(",")')
+          BUILD=$(echo "$J" | jq -r '[.jobs[]|select(.name|startswith("build"))|select(.conclusion=="cancelled" and (.steps|length)==0)]|length')
+          BUILT=$(echo "$J" | jq -r '[.jobs[]|select(.name|startswith("build"))|select(.conclusion=="success")]|length')
+          echo "no Mac: tests=$NOMAC build=$BUILD built=$BUILT"
+          REUSE="${{ inputs.reuse_run_id }}"; if [ -z "$REUSE" ] && [ "$BUILT" -gt 0 ]; then REUSE="$GITHUB_RUN_ID"; fi
+          PARTS="$NOMAC"; if [ -z "$REUSE" ]; then [ "$BUILD" -gt 0 ] || exit 0; PARTS="${{ inputs.parts }}"; else [ -n "$PARTS" ] || exit 0; fi
+          gh workflow run ios.yml -R "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f app_ref="${{ inputs.app_ref }}" -f parts="$PARTS" -f reuse_run_id="$REUSE" -f runner="${{ inputs.runner }}" -f attempt="$(( ${{ inputs.attempt }} + 1 ))"

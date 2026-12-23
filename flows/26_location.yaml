@@ -31,6 +31,18 @@ name: 26 active location
 - takeScreenshot: shots/26_00_before
 - tapOn: ".*מיקום כבוי.*"
 - waitForAnimationToEnd
+- takeScreenshot: shots/26_00b_after_tap
+- runFlow:
+    when:
+      notVisible: "כן, להדליק"
+    commands:
+      - extendedWaitUntil:
+          visible: "כן, להדליק"
+          timeout: 10000
+          optional: true
+      - takeScreenshot: shots/26_00c_TAP_LOST
+      - tapOn: ".*מיקום כבוי.*"
+      - waitForAnimationToEnd
 - tapOn: "כן, להדליק"
 - tapOn:
     text: "(Allow|Allow While Using App|Allow Once|אישור|אפשר|מותר|While using the app).*"
