@@ -1,0 +1,31 @@
+appId: com.bigbotdrivers.app
+name: 28 page replies
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: ".*(מיקום כבוי|מיקום פעיל).*"
+    timeout: 60000
+- runFlow: sub_dismiss.yaml
+- scrollUntilVisible:
+    element:
+      text: "הגדרות"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- tapOn: "הגדרות"
+- waitForAnimationToEnd
+- runFlow: sub_dismiss.yaml
+- scrollUntilVisible:
+    element:
+      text: ".*תגובות וצ.אט.*"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- tapOn: ".*תגובות וצ.אט.*"
+- waitForAnimationToEnd
+- runFlow: sub_dismiss.yaml
+- takeScreenshot: shots/28_4_replies
+- assertVisible: ".*(משפטים|כפתור).*"
+- scroll
+- takeScreenshot: shots/28_4_replies_b

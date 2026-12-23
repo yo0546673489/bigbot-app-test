@@ -1,0 +1,27 @@
+appId: com.bigbotdrivers.app
+name: 29 drivebot ride moves to telegram
+---
+# Needs the app branch claude/ios-selftest: a made-up ride, and the server's "only in Telegram" refusal.
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: ".*(מיקום כבוי|מיקום פעיל).*"
+    timeout: 60000
+- runFlow: sub_dismiss.yaml
+- extendedWaitUntil:
+    visible: ".*777.*"
+    timeout: 45000
+- takeScreenshot: shots/29_01_ride
+- tapOn: ".*בקש את הנסיעה.*"
+- extendedWaitUntil:
+    visible: "__a__"
+    timeout: 6000
+    optional: true
+- takeScreenshot: shots/29_02_after_tap
+- assertNotVisible: ".*(מיקום כבוי|מיקום פעיל).*"
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: ".*777.*"
+    timeout: 15000
+- takeScreenshot: shots/29_03_back

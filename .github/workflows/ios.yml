@@ -44,6 +44,8 @@ jobs:
               {"name": "settings", "app": "main", "flows": "flows/config-settings.yaml", "login": "1"},
               {"name": "deep", "app": "main", "flows": "flows/config-deep.yaml", "login": "1"},
               {"name": "location", "app": "main", "flows": "flows/config-location.yaml", "login": "1"},
+              {"name": "pages", "app": "main", "flows": "flows/config-pages.yaml", "login": "1"},
+              {"name": "drybot", "app": "main", "flows": "flows/config-drybot.yaml", "login": "1"},
               {"name": "newfeat", "app": "main", "flows": "flows/config-newfeat.yaml", "login": "1"},
               {"name": "solo", "app": "solofake", "flows": "flows/config-solo.yaml", "login": "0"},
               {"name": "route", "app": "solofake", "flows": "flows/config-route.yaml", "login": "0"},

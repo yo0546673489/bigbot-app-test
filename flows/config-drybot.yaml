@@ -1,0 +1,6 @@
+flows:
+  - "29_drybot.yaml"
+executionOrder:
+  continueOnFailure: true
+  flowsOrder:
+    - 29 drivebot ride moves to telegram

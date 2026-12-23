@@ -1,0 +1,31 @@
+appId: com.bigbotdrivers.app
+name: 28 page notifications
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: ".*(מיקום כבוי|מיקום פעיל).*"
+    timeout: 60000
+- runFlow: sub_dismiss.yaml
+- scrollUntilVisible:
+    element:
+      text: "תפריט"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- tapOn: "תפריט"
+- waitForAnimationToEnd
+- runFlow: sub_dismiss.yaml
+- scrollUntilVisible:
+    element:
+      text: ".*התראות, .*|התראות"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- tapOn: ".*התראות, .*|התראות"
+- waitForAnimationToEnd
+- runFlow: sub_dismiss.yaml
+- takeScreenshot: shots/28_11_notifications
+- assertVisible: ".*התראות.*"
+- scroll
+- takeScreenshot: shots/28_11_notifications_b
