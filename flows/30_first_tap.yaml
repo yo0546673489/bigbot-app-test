@@ -1,0 +1,118 @@
+appId: com.bigbotdrivers.app
+name: 30 first tap after a cold start
+---
+# Needs claude/ios-selftest: the chip shows r(touch reached the app) i(press in) o(press out) p(press).
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: ".*מיקום כבוי.*"
+    timeout: 60000
+- takeScreenshot: shots/30_1a_before
+- tapOn:
+    text: ".*מיקום כבוי.*"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible: "כן, להדליק"
+    timeout: 4000
+    optional: true
+- takeScreenshot: shots/30_1b_after
+- tapOn:
+    text: "ביטול"
+    optional: true
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: ".*מיקום כבוי.*"
+    timeout: 60000
+- takeScreenshot: shots/30_2a_before
+- tapOn:
+    text: ".*מיקום כבוי.*"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible: "כן, להדליק"
+    timeout: 4000
+    optional: true
+- takeScreenshot: shots/30_2b_after
+- tapOn:
+    text: "ביטול"
+    optional: true
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: ".*מיקום כבוי.*"
+    timeout: 60000
+- takeScreenshot: shots/30_3a_before
+- tapOn:
+    text: ".*מיקום כבוי.*"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible: "כן, להדליק"
+    timeout: 4000
+    optional: true
+- takeScreenshot: shots/30_3b_after
+- tapOn:
+    text: "ביטול"
+    optional: true
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: ".*מיקום כבוי.*"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "__a__"
+    timeout: 6000
+    optional: true
+- takeScreenshot: shots/30_4a_before
+- tapOn:
+    text: ".*מיקום כבוי.*"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible: "כן, להדליק"
+    timeout: 4000
+    optional: true
+- takeScreenshot: shots/30_4b_after
+- tapOn:
+    text: "ביטול"
+    optional: true
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: ".*מיקום כבוי.*"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "__a__"
+    timeout: 6000
+    optional: true
+- takeScreenshot: shots/30_5a_before
+- tapOn:
+    text: ".*מיקום כבוי.*"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible: "כן, להדליק"
+    timeout: 4000
+    optional: true
+- takeScreenshot: shots/30_5b_after
+- tapOn:
+    text: "ביטול"
+    optional: true
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: ".*מיקום כבוי.*"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "__a__"
+    timeout: 6000
+    optional: true
+- takeScreenshot: shots/30_6a_before
+- tapOn:
+    text: ".*מיקום כבוי.*"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible: "כן, להדליק"
+    timeout: 4000
+    optional: true
+- takeScreenshot: shots/30_6b_after
+- tapOn:
+    text: "ביטול"
+    optional: true

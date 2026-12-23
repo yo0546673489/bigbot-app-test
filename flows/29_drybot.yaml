@@ -22,6 +22,11 @@ name: 29 drivebot ride moves to telegram
 - launchApp:
     stopApp: false
 - extendedWaitUntil:
-    visible: ".*777.*"
-    timeout: 15000
+    visible: "__a__"
+    timeout: 4000
+    optional: true
 - takeScreenshot: shots/29_03_back
+- extendedWaitUntil:
+    visible: ".*777.*"
+    timeout: 45000
+- takeScreenshot: shots/29_04_back_ride

@@ -1,6 +1,8 @@
 flows:
   - "29_drybot.yaml"
+  - "30_first_tap.yaml"
 executionOrder:
   continueOnFailure: true
   flowsOrder:
     - 29 drivebot ride moves to telegram
+    - 30 first tap after a cold start
