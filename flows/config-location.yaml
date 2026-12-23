@@ -1,0 +1,6 @@
+flows:
+  - "26_location.yaml"
+executionOrder:
+  continueOnFailure: true
+  flowsOrder:
+    - 26 active location

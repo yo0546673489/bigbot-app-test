@@ -43,6 +43,7 @@ jobs:
               {"name": "nav", "app": "main", "flows": "flows/config-nav.yaml", "login": "1"},
               {"name": "settings", "app": "main", "flows": "flows/config-settings.yaml", "login": "1"},
               {"name": "deep", "app": "main", "flows": "flows/config-deep.yaml", "login": "1"},
+              {"name": "location", "app": "main", "flows": "flows/config-location.yaml", "login": "1"},
               {"name": "newfeat", "app": "main", "flows": "flows/config-newfeat.yaml", "login": "1"},
               {"name": "solo", "app": "solofake", "flows": "flows/config-solo.yaml", "login": "0"},
               {"name": "route", "app": "solofake", "flows": "flows/config-route.yaml", "login": "0"},
@@ -204,8 +205,9 @@ jobs:
           key: ${{ secrets.EMU_LIVE_KEY }}
   # No free Mac: GitHub cancels the job after 15 minutes. Ask again from the cloud, up to 8 times.
   retry:
-    needs: test
-    if: ${{ always() && needs.test.result != 'success' && inputs.reuse_run_id != '' && fromJSON(inputs.attempt) < 8 }}
+    needs: [build, test]
+    # A run that built its own app retries with that build.
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && needs.test.result != 'success' && (inputs.reuse_run_id != '' || needs.build.result == 'success') && fromJSON(inputs.attempt) < 8 }}
     runs-on: ubuntu-latest
     permissions:
       actions: write
@@ -216,4 +218,4 @@ jobs:
           # a test that really ran and failed has steps: that is a result, not a missing Mac
           N=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --jq '[.jobs[]|select(.name|startswith("test"))|select((.steps|length)==0)]|length')
           echo "jobs without a Mac: $N"; [ "$N" -gt 0 ] || exit 0
-          gh workflow run ios.yml -R "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f app_ref="${{ inputs.app_ref }}" -f parts="${{ inputs.parts }}" -f reuse_run_id="${{ inputs.reuse_run_id }}" -f runner="${{ inputs.runner }}" -f attempt="$(( ${{ inputs.attempt }} + 1 ))"
+          gh workflow run ios.yml -R "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f app_ref="${{ inputs.app_ref }}" -f parts="${{ inputs.parts }}" -f reuse_run_id="${{ inputs.reuse_run_id || github.run_id }}" -f runner="${{ inputs.runner }}" -f attempt="$(( ${{ inputs.attempt }} + 1 ))"
