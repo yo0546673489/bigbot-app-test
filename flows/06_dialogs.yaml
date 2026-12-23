@@ -149,10 +149,15 @@ name: 06 dialogs close and take typing
     commands:
       - tapOn: "הבנתי"
       - waitForAnimationToEnd
-- tapOn:
-    text: "סכום ב-₪"
-    optional: true
-- inputText: "40"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          point: "50%,53%"
+      - waitForAnimationToEnd
+      - inputText: "40"
+      - assertVisible: "40"
 - runFlow:
     when:
       visible: "הבנתי"
