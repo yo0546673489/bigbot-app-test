@@ -35,6 +35,5 @@ name: 28 page privacy
 - waitForAnimationToEnd
 - runFlow: sub_dismiss.yaml
 - takeScreenshot: shots/28_6_privacy
-- assertVisible: ".*פרטיות.*"
-- scroll
-- takeScreenshot: shots/28_6_privacy_b
+# It opens in Safari (bigbotdrivers.com): BigBot is no longer in front.
+- assertNotVisible: ".*מחיקת חשבון.*"

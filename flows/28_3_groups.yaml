@@ -25,12 +25,18 @@ name: 28 page groups
 - tapOn: ".*נסיעות וסינון.*"
 - waitForAnimationToEnd
 - runFlow: sub_dismiss.yaml
-- scrollUntilVisible:
-    element:
-      text: ".*סינון קבוצות.*"
-    direction: DOWN
-    timeout: 15000
-    optional: true
+# The bottom bar covers the last rows: scroll like a driver does, then tap.
+- swipe:
+    start: 50%, 70%
+    end: 50%, 25%
+    duration: 500
+- waitForAnimationToEnd
+- swipe:
+    start: 50%, 70%
+    end: 50%, 25%
+    duration: 500
+- waitForAnimationToEnd
+- takeScreenshot: shots/28_3_0_scrolled
 - tapOn: ".*סינון קבוצות.*"
 - waitForAnimationToEnd
 - runFlow: sub_dismiss.yaml
