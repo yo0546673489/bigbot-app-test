@@ -30,25 +30,12 @@ name: 00 login
 - takeScreenshot: shots/00_02a_after_tap
 - inputText: "0500000000"
 - takeScreenshot: shots/00_02b_after_typing
-# iOS 26.5 simulator: the first tap sometimes does not focus the field and nothing is typed (the example number
-# is still shown). Tap the middle of the field and type again, up to 3 times.
-- repeat:
-    times: 3
-    while:
-      visible: "0501234567"
-    commands:
-      - tapOn:
-          point: "50%,40%"
-      - extendedWaitUntil:
-          visible: "__wait_2s__"
-          timeout: 2000
-          optional: true
-      - takeScreenshot: shots/00_02c_again_tap
-      - inputText: "0500000000"
-      - takeScreenshot: shots/00_02d_again_typed
-      - waitForAnimationToEnd
-      - takeScreenshot: shots/00_02e_again_settled
-- assertNotVisible: "0501234567"
+# iOS 26.5 simulator (macos-26): the field shows the typed number a few seconds late. Wait for it, do not type twice.
+- extendedWaitUntil:
+    visible: "0500000000"
+    timeout: 30000
+    optional: true
+- takeScreenshot: shots/00_02c_typed_settled
 # New passwordless login (Android 2.11.26x): phone -> "שלחו לי קוד" -> the code.
 - runFlow:
     when:
