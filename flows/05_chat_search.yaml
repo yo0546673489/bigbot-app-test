@@ -167,7 +167,7 @@ name: 05 chat and search
       platform: iOS
     commands:
       - tapOn:
-          text: "(חזרה|סגור)"
+          text: "(חזרה|חזור|סגור)"
           optional: true
 - runFlow:
     when:
@@ -180,7 +180,7 @@ name: 05 chat and search
       platform: iOS
     commands:
       - tapOn:
-          text: "(חזרה|סגור)"
+          text: "(חזרה|חזור|סגור)"
           optional: true
 - runFlow:
     when:
@@ -193,7 +193,7 @@ name: 05 chat and search
       platform: iOS
     commands:
       - tapOn:
-          text: "(חזרה|סגור)"
+          text: "(חזרה|חזור|סגור)"
           optional: true
 - runFlow:
     when:
@@ -208,7 +208,7 @@ name: 05 chat and search
       - tapOn: "הבנתי"
       - waitForAnimationToEnd
 - tapOn:
-    text: "חיפוש"
+    text: "(מסלולים|חיפוש)"
     optional: true
 - waitForAnimationToEnd
 - extendedWaitUntil:
@@ -255,7 +255,7 @@ name: 05 chat and search
       platform: iOS
     commands:
       - tapOn:
-          text: "(חזרה|סגור)"
+          text: "(חזרה|חזור|סגור)"
           optional: true
 - runFlow:
     when:

@@ -57,6 +57,17 @@ name: 06 dialogs close and take typing
     commands:
       - tapOn: "הבנתי"
       - waitForAnimationToEnd
+# The tour offer can open late, over the chat list: answer it, then make sure the chat tab is really open.
+- tapOn:
+    text: "לא עכשיו"
+    optional: true
+- runFlow:
+    when:
+      notVisible: ".*שיחה חדשה.*"
+    commands:
+      - takeScreenshot: shots/06_00_no_newchat_button
+      - tapOn: "צ'אט"
+      - waitForAnimationToEnd
 - tapOn:
     text: ".*שיחה חדשה.*"
 - waitForAnimationToEnd
