@@ -72,14 +72,100 @@ jobs:
             const variants = ["main", "solofake"].filter((v) => parts.some((p) => p.app === v));
             require("fs").appendFileSync(process.env.GITHUB_OUTPUT, "parts=" + JSON.stringify(parts) + "\nvariants=" + JSON.stringify(variants) + "\n");
           '
-  build:
+  # JS-ON-LINUX (24/12/2026): the free Macs were busy for hours and the build needs one before the test does. When only
+  # src/ changed (the native part is in the cache) the JavaScript is bundled here, on Linux, which is always free.
+  # done=1: the Mac build is skipped. Anything missing here (cache, compiler, bundle) = done stays empty, the Mac builds.
+  jsfast:
     needs: plan
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.reuse_run_id == '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      done: ${{ steps.ok.outputs.done }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: ref
+        run: |
+          R="${{ inputs.app_ref }}"; [ -n "$R" ] || R=$(head -1 ios/build-ref.txt | tr -d '[:space:]')
+          echo "ref=$R" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: yo0546673489/bigbot
+          ref: ${{ steps.ref.outputs.ref }}
+          ssh-key: ${{ secrets.APP_REPO_KEY }}
+          path: app
+          fetch-depth: 1
+          sparse-checkout: bigbot/mobile
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: nk
+        working-directory: app/bigbot/mobile
+        # The same key as the Mac build. XCODE = the version its cache was built with (the build log: "Xcode 26.3").
+        env:
+          XCODE: Xcode 26.3
+        run: |
+          K=$( (echo "$XCODE"; find . -type f -not -path './src/*' -not -path './node_modules/*' -not -name '*.md' | LC_ALL=C sort | while read -r p; do echo "$p $(shasum -a 256 < "$p" | cut -c1-64)"; done) | shasum -a 256 | cut -c1-40)
+          echo "native key $K"; echo "key=ios-native-$K" >> "$GITHUB_OUTPUT"
+      - id: native
+        uses: actions/cache/restore@v4
+        with:
+          key: ${{ steps.nk.outputs.key }}
+          path: ios-native.bin
+      - id: js
+        if: steps.native.outputs.cache-hit == 'true'
+        continue-on-error: true
+        working-directory: app/bigbot/mobile
+        env:
+          VARIANTS: ${{ needs.plan.outputs.variants }}
+          TG_API_HASH: ${{ secrets.LINK_TG_API_HASH }}
+          EMU_LIVE_KEY: ${{ secrets.EMU_LIVE_KEY }}
+        run: |
+          set -eo pipefail
+          git -C ../.. log -1 --format="%h %s"
+          npm ci --no-audit --no-fund
+          HC=$(find node_modules -path '*linux64-bin/hermesc' -type f | head -1); echo "hermesc: $HC"; [ -n "$HC" ]; chmod +x "$HC"
+          node "$GITHUB_WORKSPACE/live/unseal-file.js" "$GITHUB_WORKSPACE/ios-native.bin" /tmp/native.tgz
+          ENTRY=$(node -e "require('expo/scripts/resolveAppEntry')" "$PWD" ios absolute | tail -n 1); [ -f "$ENTRY" ]
+          for V in $(echo "$VARIANTS" | jq -r '.[]'); do
+            rm -rf /tmp/native && mkdir -p /tmp/native && tar -xzf /tmp/native.tgz -C /tmp/native
+            APP=$(ls -d /tmp/native/*.app | head -1); [ -f "$APP/main.jsbundle" ]
+            if [ "$V" = solofake ]; then export EXPO_PUBLIC_SOLO_FAKE=1; else export EXPO_PUBLIC_SOLO_FAKE=; fi
+            npx expo export:embed --platform ios --dev false --reset-cache --entry-file "$ENTRY" --bundle-output /tmp/main.js --assets-dest "$APP"
+            "$HC" -emit-binary -O -w -out "$APP/main.jsbundle" /tmp/main.js
+            mkdir -p "$GITHUB_WORKSPACE/out/$V"
+            tar -czf "$GITHUB_WORKSPACE/out/$V/sim-app.tar.gz" -C /tmp/native "$(basename "$APP")"
+          done
+          ls -la "$GITHUB_WORKSPACE"/out/*
+      - if: steps.js.outcome == 'success'
+        run: "[ ! -f out/main/sim-app.tar.gz ] || mv out/main/sim-app.tar.gz sim-app.tar.gz"
+      - if: steps.js.outcome == 'success' && contains(needs.plan.outputs.variants, 'main')
+        uses: ./.github/actions/seal-upload
+        with:
+          name: sim-app-main
+          path: sim-app.tar.gz
+          key: ${{ secrets.EMU_LIVE_KEY }}
+          retention-days: 5
+      - if: steps.js.outcome == 'success'
+        run: "[ ! -f out/solofake/sim-app.tar.gz ] || mv out/solofake/sim-app.tar.gz sim-app.tar.gz"
+      - if: steps.js.outcome == 'success' && contains(needs.plan.outputs.variants, 'solofake')
+        uses: ./.github/actions/seal-upload
+        with:
+          name: sim-app-solofake
+          path: sim-app.tar.gz
+          key: ${{ secrets.EMU_LIVE_KEY }}
+          retention-days: 5
+      - id: ok
+        if: steps.js.outcome == 'success'
+        run: echo "done=1" >> "$GITHUB_OUTPUT"
+  build:
+    needs: [plan, jsfast]
     # Builds the iPhone SIMULATOR app from the private app repo (read-only deploy key) — no signing.
     # variant main    = the normal app (driver part against the real server, demo account).
     # variant solofake = same code with EXPO_PUBLIC_SOLO_FAKE=1: the solo-dispatcher module answers
     #                    from its in-memory fake (api/soloFake.ts) so every solo screen can be tapped
     #                    without a real solo account. Test-only, never shipped.
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.reuse_run_id == '' }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.jsfast.outputs.done != '1' && (github.event_name != 'workflow_dispatch' || inputs.reuse_run_id == '') }}
     runs-on: macos-15
     timeout-minutes: 75
     strategy:
@@ -165,8 +251,9 @@ jobs:
           key: ${{ secrets.EMU_LIVE_KEY }}
           retention-days: 5
   test:
-    needs: [plan, build]
-    if: ${{ always() && needs.plan.result == 'success' }}
+    needs: [plan, jsfast, build]
+    # Without an app there is nothing to test: do not take a Mac for it.
+    if: ${{ always() && needs.plan.result == 'success' && (needs.build.result == 'success' || needs.jsfast.outputs.done == '1' || inputs.reuse_run_id != '') }}
     runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 80
     strategy:
@@ -210,7 +297,7 @@ jobs:
           key: ${{ secrets.EMU_LIVE_KEY }}
   # No free Mac: GitHub cancels the job after 15 minutes. Ask again from the cloud, up to 8 times.
   retry:
-    needs: [build, test]
+    needs: [jsfast, build, test]
     # A run that built its own app retries with that build; a build that got no Mac is asked again from scratch.
     if: ${{ always() && github.event_name == 'workflow_dispatch' && needs.test.result != 'success' && fromJSON(inputs.attempt) < 8 }}
     runs-on: ubuntu-latest
@@ -226,6 +313,6 @@ jobs:
           BUILD=$(echo "$J" | jq -r '[.jobs[]|select(.name|startswith("build"))|select(.conclusion=="cancelled" and (.steps|length)==0)]|length')
           BUILT=$(echo "$J" | jq -r '[.jobs[]|select(.name|startswith("build"))|select(.conclusion=="success")]|length')
           echo "no Mac: tests=$NOMAC build=$BUILD built=$BUILT"
-          REUSE="${{ inputs.reuse_run_id }}"; if [ -z "$REUSE" ] && [ "$BUILT" -gt 0 ]; then REUSE="$GITHUB_RUN_ID"; fi
+          REUSE="${{ inputs.reuse_run_id }}"; if [ -z "$REUSE" ] && { [ "$BUILT" -gt 0 ] || [ "${{ needs.jsfast.outputs.done }}" = 1 ]; }; then REUSE="$GITHUB_RUN_ID"; fi
           PARTS="$NOMAC"; if [ -z "$REUSE" ]; then [ "$BUILD" -gt 0 ] || exit 0; PARTS="${{ inputs.parts }}"; else [ -n "$PARTS" ] || exit 0; fi
           gh workflow run ios.yml -R "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f app_ref="${{ inputs.app_ref }}" -f parts="$PARTS" -f reuse_run_id="$REUSE" -f runner="${{ inputs.runner }}" -f attempt="$(( ${{ inputs.attempt }} + 1 ))"
