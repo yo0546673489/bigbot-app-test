@@ -51,7 +51,11 @@ if [ "$LOC" = "he" ]; then
 fi
 # RECORD=1: a video of the whole sweep (shows flashes that a still screenshot misses)
 if [ "${RECORD:-0}" = "1" ]; then xcrun simctl io "$DEV" recordVideo --codec=h264 --force shots/motion.mp4 > /tmp/rec.log 2>&1 & RECPID=$!; sleep 3; fi
+# NETCUT=1: cut the way to our server (Cloudflare only, the runner itself stays online) twice while the app is open:
+# round 1 drops packets silently (dead Wi-Fi), round 2 refuses at once. The server's ws_connect times are the result.
+if [ "${NETCUT:-0}" = "1" ]; then bash ios/netcut.sh > shots/netcut.txt 2>&1 & CUTPID=$!; fi
 mrun flows/ --config "${FLOW_CONFIG:-flows/config.yaml}" --format junit --output shots/report.xml
 if [ -n "$RECPID" ]; then kill -INT "$RECPID"; wait "$RECPID" 2>/dev/null; ls -la shots/motion.mp4; fi
+if [ -n "$CUTPID" ]; then sudo pfctl -d; kill "$CUTPID" 2>/dev/null; cat shots/netcut.txt; fi
 # red when the test failed; the next steps still collect and keep the screenshots (if: always)
 exit "$MRC"

@@ -1,0 +1,72 @@
+appId: com.bigbotdrivers.app
+name: 31 network cut
+---
+# ios/netcut.sh cuts and restores the network while this flow only watches the home screen.
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: ".*(מיקום כבוי|מיקום פעיל).*"
+    timeout: 60000
+- runFlow: sub_dismiss.yaml
+- takeScreenshot: shots/31_00
+- extendedWaitUntil:
+    visible: "never-shown-1"
+    timeout: 30000
+    optional: true
+- takeScreenshot: shots/31_01
+- extendedWaitUntil:
+    visible: "never-shown-2"
+    timeout: 30000
+    optional: true
+- takeScreenshot: shots/31_02
+- extendedWaitUntil:
+    visible: "never-shown-3"
+    timeout: 30000
+    optional: true
+- takeScreenshot: shots/31_03
+- extendedWaitUntil:
+    visible: "never-shown-4"
+    timeout: 30000
+    optional: true
+- takeScreenshot: shots/31_04
+- extendedWaitUntil:
+    visible: "never-shown-5"
+    timeout: 30000
+    optional: true
+- takeScreenshot: shots/31_05
+- extendedWaitUntil:
+    visible: "never-shown-6"
+    timeout: 30000
+    optional: true
+- takeScreenshot: shots/31_06
+- extendedWaitUntil:
+    visible: "never-shown-7"
+    timeout: 30000
+    optional: true
+- takeScreenshot: shots/31_07
+- extendedWaitUntil:
+    visible: "never-shown-8"
+    timeout: 30000
+    optional: true
+- takeScreenshot: shots/31_08
+- extendedWaitUntil:
+    visible: "never-shown-9"
+    timeout: 30000
+    optional: true
+- takeScreenshot: shots/31_09
+- extendedWaitUntil:
+    visible: "never-shown-10"
+    timeout: 30000
+    optional: true
+- takeScreenshot: shots/31_10
+- extendedWaitUntil:
+    visible: "never-shown-11"
+    timeout: 30000
+    optional: true
+- takeScreenshot: shots/31_11
+- extendedWaitUntil:
+    visible: "never-shown-12"
+    timeout: 30000
+    optional: true
+- takeScreenshot: shots/31_12
+- assertVisible: ".*(מיקום כבוי|מיקום פעיל).*"

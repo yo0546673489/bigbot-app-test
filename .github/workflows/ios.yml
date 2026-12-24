@@ -47,6 +47,7 @@ jobs:
               {"name": "pages", "app": "main", "flows": "flows/config-pages.yaml", "login": "1"},
               {"name": "rows", "app": "main", "flows": "flows/config-pages2.yaml", "login": "1"},
               {"name": "drybot", "app": "main", "flows": "flows/config-drybot.yaml", "login": "1"},
+              {"name": "netcut", "app": "main", "flows": "flows/config-netcut.yaml", "login": "1", "netcut": "1"},
               {"name": "newfeat", "app": "main", "flows": "flows/config-newfeat.yaml", "login": "1"},
               {"name": "solo", "app": "solofake", "flows": "flows/config-solo.yaml", "login": "0"},
               {"name": "route", "app": "solofake", "flows": "flows/config-route.yaml", "login": "0"},
@@ -196,6 +197,7 @@ jobs:
           FLOW_CONFIG: ${{ matrix.part.flows }}
           DO_LOGIN: ${{ matrix.part.login }}
           RECORD: ${{ matrix.part.record || '0' }}
+          NETCUT: ${{ matrix.part.netcut || '0' }}
         run: bash ios/run.sh
       - name: collect screenshots
         if: always() && steps.want.outputs.run == '1'

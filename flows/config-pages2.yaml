@@ -1,8 +1,10 @@
 flows:
   - "28_3_groups.yaml"
+  - "28_8_myrides.yaml"
   - "28_9_income.yaml"
 executionOrder:
   continueOnFailure: true
   flowsOrder:
     - 28 page groups
+    - 28 page myrides
     - 28 page income
