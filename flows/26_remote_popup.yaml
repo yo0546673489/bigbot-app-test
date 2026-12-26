@@ -1,0 +1,36 @@
+appId: com.bigbotdrivers.app
+name: 26 remote popup
+---
+# REMOTE-UI: two server windows for the demo account, one after the other on home. Required steps on purpose.
+- launchApp
+- extendedWaitUntil:
+    visible: ".*(פנוי|לא עכשיו|אחר כך|ביגבוט בוואטסאפ).*"
+    timeout: 60000
+- runFlow: sub_dismiss.yaml
+- takeScreenshot: shots/26_01_home
+- extendedWaitUntil:
+    visible: ".*עוד יומיים נגמר.*"
+    timeout: 150000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: shots/26_02_two_days
+- tapOn: ".*הבנתי.*"
+- extendedWaitUntil:
+    visible: ".*היום האחרון של.*"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: shots/26_03_last_day
+- tapOn: ".*הבנתי.*"
+- extendedWaitUntil:
+    visible: ".*פנוי.*"
+    timeout: 20000
+- assertNotVisible: ".*היום האחרון של.*"
+- takeScreenshot: shots/26_04_closed
+# the app still answers after the window went away
+- tapOn:
+    text: ".*(הגדרות|תפריט).*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: shots/26_05_after

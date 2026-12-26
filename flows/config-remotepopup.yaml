@@ -1,0 +1,6 @@
+flows:
+  - "26_remote_popup.yaml"
+executionOrder:
+  continueOnFailure: true
+  flowsOrder:
+    - 26 remote popup
