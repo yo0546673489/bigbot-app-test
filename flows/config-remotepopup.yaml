@@ -1,6 +1,8 @@
 flows:
   - "26_remote_popup.yaml"
+  - "01_home_rides.yaml"
 executionOrder:
   continueOnFailure: true
   flowsOrder:
     - 26 remote popup
+    - 01 home and rides

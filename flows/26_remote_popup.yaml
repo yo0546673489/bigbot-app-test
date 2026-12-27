@@ -14,14 +14,27 @@ name: 26 remote popup
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: shots/26_02_two_days
-- tapOn: ".*הבנתי.*"
+# the exact button: ".*x.*" can also match the whole page and press its middle
+- tapOn: "הבנתי"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: shots/26_02b_after_press
+- runFlow:
+    when:
+      visible: ".*עוד יומיים נגמר.*"
+    commands:
+      - tapOn:
+          point: "50%,76%"
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: shots/26_02c_after_point_press
 - extendedWaitUntil:
     visible: ".*היום האחרון של.*"
     timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: shots/26_03_last_day
-- tapOn: ".*הבנתי.*"
+- tapOn: "הבנתי"
 - extendedWaitUntil:
     visible: ".*פנוי.*"
     timeout: 20000
