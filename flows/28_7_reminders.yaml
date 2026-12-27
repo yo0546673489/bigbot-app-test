@@ -1,0 +1,31 @@
+appId: com.bigbotdrivers.app
+name: 28 page reminders
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: ".*(מיקום כבוי|מיקום פעיל).*"
+    timeout: 60000
+- runFlow: sub_dismiss.yaml
+- scrollUntilVisible:
+    element:
+      text: "תפריט"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- tapOn: "תפריט"
+- waitForAnimationToEnd
+- runFlow: sub_dismiss.yaml
+- scrollUntilVisible:
+    element:
+      text: ".*התזכורות שלי.*"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- tapOn: ".*התזכורות שלי.*"
+- waitForAnimationToEnd
+- runFlow: sub_dismiss.yaml
+- takeScreenshot: shots/28_7_reminders
+- assertVisible: ".*כותבים, קובעים שעה.*"
+- scroll
+- takeScreenshot: shots/28_7_reminders_b

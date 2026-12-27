@@ -34,7 +34,15 @@ mrun() { # retry once when the XCTest driver is slow to start
 }
 # the login code on the simulator clipboard: the app's "הדבק קוד מוואטסאפ" button pastes it
 printf '%s' "$DEMO_CODE" | xcrun simctl pbcopy "$DEV"
-if [ "${DO_LOGIN:-1}" = "1" ]; then mrun flows/00_login.yaml; fi
+if [ "${DO_LOGIN:-1}" = "1" ]; then
+  xcrun simctl list runtimes | cat
+  xcrun simctl io "$DEV" recordVideo --codec=h264 --force shots/login.mp4 > /tmp/reclogin.log 2>&1 & LREC=$!
+  sleep 3; mrun flows/00_login.yaml
+  [ "$MRC" = 0 ] || mrun flows/00_login.yaml   # one more try from a clean start
+  kill -INT "$LREC"; wait "$LREC" 2>/dev/null
+  # not logged in: every later screenshot would only show the welcome screen, and some sweeps would still "pass"
+  if [ "$MRC" != 0 ]; then echo "LOGIN FAILED"; exit 1; fi
+fi
 if [ "$LOC" = "he" ]; then
   xcrun simctl spawn "$DEV" defaults write "Apple Global Domain" AppleLanguages -array he-IL en-US
   xcrun simctl spawn "$DEV" defaults write "Apple Global Domain" AppleLocale -string he_IL
@@ -43,7 +51,11 @@ if [ "$LOC" = "he" ]; then
 fi
 # RECORD=1: a video of the whole sweep (shows flashes that a still screenshot misses)
 if [ "${RECORD:-0}" = "1" ]; then xcrun simctl io "$DEV" recordVideo --codec=h264 --force shots/motion.mp4 > /tmp/rec.log 2>&1 & RECPID=$!; sleep 3; fi
+# NETCUT=1: cut the way to our server (Cloudflare only, the runner itself stays online) twice while the app is open:
+# round 1 drops packets silently (dead Wi-Fi), round 2 refuses at once. The server's ws_connect times are the result.
+if [ "${NETCUT:-0}" = "1" ]; then bash ios/netcut.sh > shots/netcut.txt 2>&1 & CUTPID=$!; fi
 mrun flows/ --config "${FLOW_CONFIG:-flows/config.yaml}" --format junit --output shots/report.xml
 if [ -n "$RECPID" ]; then kill -INT "$RECPID"; wait "$RECPID" 2>/dev/null; ls -la shots/motion.mp4; fi
+if [ -n "$CUTPID" ]; then sudo pfctl -d; kill "$CUTPID" 2>/dev/null; cat shots/netcut.txt; fi
 # red when the test failed; the next steps still collect and keep the screenshots (if: always)
 exit "$MRC"

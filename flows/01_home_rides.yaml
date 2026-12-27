@@ -21,6 +21,8 @@ name: 01 home and rides
 - tapOn:
     text: "בית"
     optional: true
+# still on the welcome screen = the login failed; every later step would pass on nothing
+- assertNotVisible: "הרשמה"
 - takeScreenshot: shots/01_01_home
 # the availability SWITCH (left side of the status card)
 - tapOn:
@@ -69,6 +71,11 @@ name: 01 home and rides
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: shots/01_08_action_chips_changed
+# the location question stayed open and hid the ride buttons from the rest of this flow
+- tapOn:
+    text: "ביטול"
+    optional: true
+- waitForAnimationToEnd
 - extendedWaitUntil:
     visible: ".*(בני ברק|ירושלים|פתח תקווה).*"
     timeout: 30000

@@ -1,0 +1,31 @@
+appId: com.bigbotdrivers.app
+name: 28 page myrides
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: ".*(מיקום כבוי|מיקום פעיל).*"
+    timeout: 60000
+- runFlow: sub_dismiss.yaml
+- scrollUntilVisible:
+    element:
+      text: "תפריט"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- tapOn: "תפריט"
+- waitForAnimationToEnd
+- runFlow: sub_dismiss.yaml
+- scrollUntilVisible:
+    element:
+      text: ".*הנסיעות שלי.*"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- tapOn: ".*הנסיעות שלי.*"
+- waitForAnimationToEnd
+- runFlow: sub_dismiss.yaml
+- takeScreenshot: shots/28_8_myrides
+- assertVisible: ".*הנסיעות שלי.*"
+- scroll
+- takeScreenshot: shots/28_8_myrides_b

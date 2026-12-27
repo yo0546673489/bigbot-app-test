@@ -1,0 +1,53 @@
+appId: com.bigbotdrivers.app
+name: 31 network cut
+---
+# ios/netcut.sh cuts and restores the network while this flow only watches the home screen.
+# An optional extendedWaitUntil gives up after about 5 s, so the flow ended before the first cut: wait.js really waits.
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: ".*(מיקום כבוי|מיקום פעיל).*"
+    timeout: 60000
+- runFlow: sub_dismiss.yaml
+- takeScreenshot: shots/31_00
+- runScript: wait.js
+- takeScreenshot: shots/31_01
+- runScript: wait.js
+- takeScreenshot: shots/31_02
+- runScript: wait.js
+- takeScreenshot: shots/31_03
+- runScript: wait.js
+- takeScreenshot: shots/31_04
+- runScript: wait.js
+- takeScreenshot: shots/31_05
+- runScript: wait.js
+- takeScreenshot: shots/31_06
+- runScript: wait.js
+- takeScreenshot: shots/31_07
+- runScript: wait.js
+- takeScreenshot: shots/31_08
+- runScript: wait.js
+- takeScreenshot: shots/31_09
+- runScript: wait.js
+- takeScreenshot: shots/31_10
+- runScript: wait.js
+- takeScreenshot: shots/31_11
+- runScript: wait.js
+- takeScreenshot: shots/31_12
+- runScript: wait.js
+- takeScreenshot: shots/31_13
+- runScript: wait.js
+- takeScreenshot: shots/31_14
+- runScript: wait.js
+- takeScreenshot: shots/31_15
+- runScript: wait.js
+- takeScreenshot: shots/31_16
+- runScript: wait.js
+- takeScreenshot: shots/31_17
+- runScript: wait.js
+- takeScreenshot: shots/31_18
+- runScript: wait.js
+- takeScreenshot: shots/31_19
+- runScript: wait.js
+- takeScreenshot: shots/31_20
+- assertVisible: ".*(מיקום כבוי|מיקום פעיל).*"

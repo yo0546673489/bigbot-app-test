@@ -27,11 +27,32 @@ name: 00 login
     below:
       text: "מספר טלפון"
     index: 0
-# iPhone 17: the tap above can miss the field, the example number inside it does not
-- tapOn:
-    text: "0501234567"
-    optional: true
+- takeScreenshot: shots/00_02a_after_tap
 - inputText: "0500000000"
+- takeScreenshot: shots/00_02b_after_typing
+# iOS 26.5 simulator (macos-26): the field shows the typed number a few seconds late. Wait for it, do not type twice.
+- extendedWaitUntil:
+    visible: "0500000000"
+    timeout: 30000
+    optional: true
+- takeScreenshot: shots/00_02c_typed_settled
+# iOS 26.5: the first tap sometimes lands beside the field (no keyboard) and nothing is typed. Tap the field itself and type again.
+- runFlow:
+    when:
+      platform: iOS
+      notVisible: "0500000000"
+    commands:
+      - tapOn:
+          point: "50%,41%"
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - eraseText: 24
+      - inputText: "0500000000"
+      - extendedWaitUntil:
+          visible: "0500000000"
+          timeout: 30000
+          optional: true
+      - takeScreenshot: shots/00_02d_typed_again
 # New passwordless login (Android 2.11.26x): phone -> "שלחו לי קוד" -> the code.
 - runFlow:
     when:
@@ -190,9 +211,17 @@ name: 00 login
                       point: "33%,61%"
 # BOT-CONTACT-EXPIRY: the one-time "ביגבוט בוואטסאפ" screen of a first login. Photograph it, then "המשך".
 - extendedWaitUntil:
-    visible: ".*(בית|ראשי|פנוי|ביגבוט בוואטסאפ|לא עכשיו).*"
-    timeout: 45000
+    visible: ".*(בית|ראשי|פנוי|ביגבוט בוואטסאפ|לא עכשיו|אחר כך).*"
+    timeout: 90000
     optional: true
+# A panel window shown to the demo account (REMOTE-UI testPhones) covers home too; its page can load slowly here.
+- runFlow:
+    when:
+      visible: "אחר כך"
+    commands:
+      - takeScreenshot: shots/00_06b_panel_window
+      - tapOn: "אחר כך"
+      - waitForAnimationToEnd
 - runFlow:
     when:
       visible: "ביגבוט בוואטסאפ"

@@ -1,0 +1,64 @@
+appId: com.bigbotdrivers.app
+name: 27 cold starts
+---
+# NAV-CIRCLE-COLD: the green circle sits on "בית" on every cold start (look at the shots).
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: ".*(מיקום כבוי|מיקום פעיל).*"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "__c1__"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/27_01_cold
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: ".*(מיקום כבוי|מיקום פעיל).*"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "__c2__"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/27_02_cold
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: ".*(מיקום כבוי|מיקום פעיל).*"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "__c3__"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/27_03_cold
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: ".*(מיקום כבוי|מיקום פעיל).*"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "__c4__"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/27_04_cold
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: ".*(מיקום כבוי|מיקום פעיל).*"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "__c5__"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/27_05_cold
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: ".*(מיקום כבוי|מיקום פעיל).*"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "__c6__"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/27_06_cold

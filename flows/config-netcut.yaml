@@ -1,0 +1,6 @@
+flows:
+  - "31_netcut.yaml"
+executionOrder:
+  continueOnFailure: true
+  flowsOrder:
+    - 31 network cut

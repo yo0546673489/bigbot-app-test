@@ -1,0 +1,40 @@
+appId: com.bigbotdrivers.app
+name: 28 page background
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: ".*(מיקום כבוי|מיקום פעיל).*"
+    timeout: 60000
+- runFlow: sub_dismiss.yaml
+- scrollUntilVisible:
+    element:
+      text: "הגדרות"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- tapOn: "הגדרות"
+- waitForAnimationToEnd
+- runFlow: sub_dismiss.yaml
+- scrollUntilVisible:
+    element:
+      text: ".*התראות ותצוגה.*"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- tapOn: ".*התראות ותצוגה.*"
+- waitForAnimationToEnd
+- runFlow: sub_dismiss.yaml
+- scrollUntilVisible:
+    element:
+      text: ".*רקע האפליקציה.*"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- tapOn: ".*רקע האפליקציה.*"
+- waitForAnimationToEnd
+- runFlow: sub_dismiss.yaml
+- takeScreenshot: shots/28_2_background
+- assertVisible: ".*(גלריה|תמונה משלך|בחר).*"
+- scroll
+- takeScreenshot: shots/28_2_background_b

@@ -147,9 +147,10 @@ name: 05 chat and search
     commands:
       - tapOn: "הבנתי"
       - waitForAnimationToEnd
-- tapOn:
-    text: "ערכת נושא לצ'אט"
-    optional: true
+- tapOn: ".*ערכת נושא.*"
+- extendedWaitUntil:
+    visible: ".*הרקע נשמר לכל השיחות.*"
+    timeout: 8000
 - waitForAnimationToEnd
 - extendedWaitUntil:
     visible: "__w__"
@@ -167,7 +168,7 @@ name: 05 chat and search
       platform: iOS
     commands:
       - tapOn:
-          text: "(חזרה|סגור)"
+          text: "(חזרה|חזור|סגור)"
           optional: true
 - runFlow:
     when:
@@ -180,7 +181,7 @@ name: 05 chat and search
       platform: iOS
     commands:
       - tapOn:
-          text: "(חזרה|סגור)"
+          text: "(חזרה|חזור|סגור)"
           optional: true
 - runFlow:
     when:
@@ -193,7 +194,7 @@ name: 05 chat and search
       platform: iOS
     commands:
       - tapOn:
-          text: "(חזרה|סגור)"
+          text: "(חזרה|חזור|סגור)"
           optional: true
 - runFlow:
     when:
@@ -208,7 +209,7 @@ name: 05 chat and search
       - tapOn: "הבנתי"
       - waitForAnimationToEnd
 - tapOn:
-    text: "חיפוש"
+    text: "(מסלולים|חיפוש)"
     optional: true
 - waitForAnimationToEnd
 - extendedWaitUntil:
@@ -255,7 +256,7 @@ name: 05 chat and search
       platform: iOS
     commands:
       - tapOn:
-          text: "(חזרה|סגור)"
+          text: "(חזרה|חזור|סגור)"
           optional: true
 - runFlow:
     when:

@@ -1,0 +1,37 @@
+appId: com.bigbotdrivers.app
+name: 28 page income
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: ".*(מיקום כבוי|מיקום פעיל).*"
+    timeout: 60000
+- runFlow: sub_dismiss.yaml
+- scrollUntilVisible:
+    element:
+      text: "תפריט"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- tapOn: "תפריט"
+- waitForAnimationToEnd
+- runFlow: sub_dismiss.yaml
+# The bottom bar covers the last rows: scroll like a driver does, then tap.
+- swipe:
+    start: 75%, 70%
+    end: 75%, 25%
+    duration: 500
+- waitForAnimationToEnd
+- swipe:
+    start: 75%, 70%
+    end: 75%, 25%
+    duration: 500
+- waitForAnimationToEnd
+- takeScreenshot: shots/28_9_0_scrolled
+- tapOn: ".*הכנסות והוצאות.*"
+- waitForAnimationToEnd
+- runFlow: sub_dismiss.yaml
+- takeScreenshot: shots/28_9_income
+- assertVisible: ".*הכנסות והוצאות.*"
+- scroll
+- takeScreenshot: shots/28_9_income_b

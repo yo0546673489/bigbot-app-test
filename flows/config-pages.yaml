@@ -1,0 +1,26 @@
+flows:
+  - "28_1_card.yaml"
+  - "28_2_background.yaml"
+  - "28_3_groups.yaml"
+  - "28_4_replies.yaml"
+  - "28_5_share.yaml"
+  - "28_6_privacy.yaml"
+  - "28_7_reminders.yaml"
+  - "28_8_myrides.yaml"
+  - "28_9_income.yaml"
+  - "28_10_help.yaml"
+  - "28_11_notifications.yaml"
+executionOrder:
+  continueOnFailure: true
+  flowsOrder:
+    - 28 page card
+    - 28 page background
+    - 28 page groups
+    - 28 page replies
+    - 28 page share
+    - 28 page privacy
+    - 28 page reminders
+    - 28 page myrides
+    - 28 page income
+    - 28 page help
+    - 28 page notifications
