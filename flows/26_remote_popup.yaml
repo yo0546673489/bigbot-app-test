@@ -1,49 +1,51 @@
 appId: com.bigbotdrivers.app
 name: 26 remote popup
 ---
-# REMOTE-UI: two server windows for the demo account, one after the other on home. Required steps on purpose.
+# REMOTE-UI + REMOTE-LOAD-FIRST. Three server windows for the demo account, in this order:
+# t_ios_stuck (its page never finishes loading: must never open and never block the app), t_ios_d2, t_ios_d1.
 - launchApp
 - extendedWaitUntil:
     visible: ".*(פנוי|לא עכשיו|אחר כך|ביגבוט בוואטסאפ).*"
     timeout: 60000
 - runFlow: sub_dismiss.yaml
 - takeScreenshot: shots/26_01_home
+# the stuck window is loading out of sight now: the app must answer
+- extendedWaitUntil:
+    visible: "__wait_8s__"
+    timeout: 8000
+    optional: true
+- takeScreenshot: shots/26_01b_while_stuck_loads
+- tapOn: "הגדרות"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: shots/26_01c_settings_open
+- assertNotVisible: ".*תקוע בכוונה.*"
+- tapOn: "בית"
 - extendedWaitUntil:
     visible: ".*עוד יומיים נגמר.*"
-    timeout: 150000
+    timeout: 240000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: shots/26_02_two_days
 # the exact button: ".*x.*" can also match the whole page and press its middle
 - tapOn: "הבנתי"
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: shots/26_02b_after_press
-- runFlow:
-    when:
-      visible: ".*עוד יומיים נגמר.*"
-    commands:
-      - tapOn:
-          point: "50%,76%"
-      - waitForAnimationToEnd:
-          timeout: 2000
-      - takeScreenshot: shots/26_02c_after_point_press
 - extendedWaitUntil:
     visible: ".*היום האחרון של.*"
-    timeout: 30000
+    timeout: 60000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: shots/26_03_last_day
 - tapOn: "הבנתי"
-- extendedWaitUntil:
-    visible: ".*פנוי.*"
-    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
 - assertNotVisible: ".*היום האחרון של.*"
 - takeScreenshot: shots/26_04_closed
-# the app still answers after the window went away
-- tapOn:
-    text: ".*(הגדרות|תפריט).*"
+# another session's window for the demo account may follow
+- extendedWaitUntil:
+    visible: "אחר כך"
+    timeout: 20000
     optional: true
-- waitForAnimationToEnd:
-    timeout: 5000
 - takeScreenshot: shots/26_05_after
+- tapOn:
+    text: "אחר כך"
+    optional: true
