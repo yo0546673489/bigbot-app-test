@@ -211,9 +211,17 @@ name: 00 login
                       point: "33%,61%"
 # BOT-CONTACT-EXPIRY: the one-time "ביגבוט בוואטסאפ" screen of a first login. Photograph it, then "המשך".
 - extendedWaitUntil:
-    visible: ".*(בית|ראשי|פנוי|ביגבוט בוואטסאפ|לא עכשיו).*"
-    timeout: 45000
+    visible: ".*(בית|ראשי|פנוי|ביגבוט בוואטסאפ|לא עכשיו|אחר כך).*"
+    timeout: 90000
     optional: true
+# A panel window shown to the demo account (REMOTE-UI testPhones) covers home too; its page can load slowly here.
+- runFlow:
+    when:
+      visible: "אחר כך"
+    commands:
+      - takeScreenshot: shots/00_06b_panel_window
+      - tapOn: "אחר כך"
+      - waitForAnimationToEnd
 - runFlow:
     when:
       visible: "ביגבוט בוואטסאפ"
