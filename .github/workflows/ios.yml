@@ -50,7 +50,7 @@ jobs:
               {"name": "station", "app": "main", "flows": "flows/config-station.yaml", "login": "0"},
               {"name": "stationauth", "app": "main", "flows": "flows/config-stationauth.yaml", "login": "0"},
               {"name": "remotepopup", "app": "main", "flows": "flows/config-remotepopup.yaml", "login": "1", "record": "1"},
-              {"name": "invite", "app": "main", "flows": "flows/config-invite.yaml", "login": "1", "record": "1"}
+              {"name": "invite", "app": "main", "flows": "flows/config-invite.yaml", "login": "1"}
             ]
         run: |
           node -e '

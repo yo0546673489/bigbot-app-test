@@ -47,53 +47,12 @@ name: 27 invite
     optional: true
 - takeScreenshot: shots/27_02_film
 - extendedWaitUntil:
+    visible: "__wait__"
+    timeout: 12000
+    optional: true
+- takeScreenshot: shots/27_02b_film
+- extendedWaitUntil:
     visible: ".*לצפות שוב.*"
     timeout: 90000
 - takeScreenshot: shots/27_03_end
-- tapOn: ".*לקישור האישי שלי.*"
-- extendedWaitUntil:
-    visible: ".*הקישור האישי שלך.*"
-    timeout: 30000
-- waitForAnimationToEnd:
-    timeout: 4000
-- takeScreenshot: shots/27_04_invite
-- swipe:
-    start: "50%, 75%"
-    end: "50%, 25%"
-- waitForAnimationToEnd:
-    timeout: 3000
-- takeScreenshot: shots/27_05_invite
-- swipe:
-    start: "50%, 75%"
-    end: "50%, 25%"
-- waitForAnimationToEnd:
-    timeout: 3000
-- takeScreenshot: shots/27_06_invite
 - stopApp
-- evalScript: ${http.get('https://api.bigbotdrivers.com/announcements/tutorials/robots-none.txt?bbtest=invite27close')}
-- extendedWaitUntil:
-    visible: "__wait__"
-    timeout: 45000
-    optional: true
-- launchApp
-- extendedWaitUntil:
-    visible: ".*(פנוי|הפעילו את הסרטון).*"
-    timeout: 60000
-# The test copy of the item comes back after about two minutes, so it may cover home here: close it first.
-- extendedWaitUntil:
-    visible: ".*הפעילו את הסרטון.*"
-    timeout: 12000
-    optional: true
-- tapOn:
-    text: "לא עכשיו"
-    optional: true
-- extendedWaitUntil:
-    visible: ".*פנוי.*"
-    timeout: 30000
-- tapOn:
-    text: "תפריט"
-- waitForAnimationToEnd:
-    timeout: 4000
-- takeScreenshot: shots/27_07_drawer
-- assertVisible: ".*התזכורות שלי.*"
-- assertNotVisible: ".*הזמן חברים.*"

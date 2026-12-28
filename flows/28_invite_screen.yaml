@@ -1,0 +1,57 @@
+appId: com.bigbotdrivers.app
+name: 28 invite screen
+---
+# INVITE-YEAR: this is what the over-the-air update really carries. The drawer row stays hidden while
+# feature:invite_screen is closed, and the screen itself opens by its own link.
+- launchApp
+- extendedWaitUntil:
+    visible: ".*(פנוי|לא עכשיו|אחר כך|ביגבוט בוואטסאפ).*"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "ביגבוט בוואטסאפ"
+    commands:
+      - tapOn: "המשך"
+- extendedWaitUntil:
+    visible: "__wait__"
+    timeout: 8000
+    optional: true
+- tapOn:
+    text: "אחר כך"
+    optional: true
+- tapOn:
+    text: "לא עכשיו"
+    optional: true
+- extendedWaitUntil:
+    visible: ".*פנוי.*"
+    timeout: 30000
+- tapOn:
+    text: "תפריט"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: shots/28_01_drawer
+- assertVisible: ".*התזכורות שלי.*"
+- assertNotVisible: ".*הזמן חברים.*"
+- openLink: "bigbot://invite"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- extendedWaitUntil:
+    visible: ".*הקישור האישי שלך.*"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: shots/28_02_invite
+- swipe:
+    start: "50%, 75%"
+    end: "50%, 25%"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: shots/28_03_invite
+- swipe:
+    start: "50%, 75%"
+    end: "50%, 25%"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: shots/28_04_invite
+- stopApp
