@@ -1,8 +1,6 @@
 flows:
   - "27_invite.yaml"
-  - "01_home_rides.yaml"
 executionOrder:
   continueOnFailure: true
   flowsOrder:
     - 27 invite
-    - 01 home and rides

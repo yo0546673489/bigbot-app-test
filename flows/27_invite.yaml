@@ -66,11 +66,19 @@ name: 27 invite
 - stopApp
 - launchApp
 - extendedWaitUntil:
-    visible: ".*פנוי.*"
+    visible: ".*(פנוי|הפעילו את הסרטון).*"
     timeout: 60000
+# The test copy of the item comes back after about two minutes, so it may cover home here: close it first.
+- extendedWaitUntil:
+    visible: ".*הפעילו את הסרטון.*"
+    timeout: 12000
+    optional: true
 - tapOn:
     text: "לא עכשיו"
     optional: true
+- extendedWaitUntil:
+    visible: ".*פנוי.*"
+    timeout: 30000
 - tapOn:
     text: "תפריט"
 - waitForAnimationToEnd:
