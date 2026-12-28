@@ -3,6 +3,12 @@ name: 27 invite
 ---
 # INVITE-YEAR: the promo window (closed item, demo account only), its film, the personal link button, the invite
 # screen, and that the drawer row stays hidden while feature:invite_screen is closed.
+# The item is closed for every phone. This ping opens it for the demo account on iPhone only while this flow runs.
+- evalScript: ${http.get('https://api.bigbotdrivers.com/announcements/tutorials/robots-none.txt?bbtest=invite27open')}
+- extendedWaitUntil:
+    visible: "__wait__"
+    timeout: 60000
+    optional: true
 - launchApp
 - extendedWaitUntil:
     visible: ".*(פנוי|לא עכשיו|אחר כך|ביגבוט בוואטסאפ|הפעילו את הסרטון).*"
@@ -64,6 +70,11 @@ name: 27 invite
     timeout: 3000
 - takeScreenshot: shots/27_06_invite
 - stopApp
+- evalScript: ${http.get('https://api.bigbotdrivers.com/announcements/tutorials/robots-none.txt?bbtest=invite27close')}
+- extendedWaitUntil:
+    visible: "__wait__"
+    timeout: 45000
+    optional: true
 - launchApp
 - extendedWaitUntil:
     visible: ".*(פנוי|הפעילו את הסרטון).*"
