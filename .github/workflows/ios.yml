@@ -14,6 +14,10 @@ on:
         description: 'App branch to build (empty = ios/build-ref.txt)'
         required: false
         default: ''
+      mac:
+        description: 'Mac type for the test job (macos-26 when GitHub has no free macos-15)'
+        required: false
+        default: 'macos-15'
   push:
     branches: [main]
     paths: ['ios/**', 'flows/**', '.github/workflows/ios.yml']
@@ -156,7 +160,7 @@ jobs:
   test:
     needs: [plan, build]
     if: ${{ always() && needs.plan.result == 'success' }}
-    runs-on: macos-15
+    runs-on: ${{ inputs.mac || 'macos-15' }}
     timeout-minutes: 80
     strategy:
       fail-fast: false
