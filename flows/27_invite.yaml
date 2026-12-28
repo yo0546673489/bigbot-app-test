@@ -1,0 +1,80 @@
+appId: com.bigbotdrivers.app
+name: 27 invite
+---
+# INVITE-YEAR: the promo window (closed item, demo account only), its film, the personal link button, the invite
+# screen, and that the drawer row stays hidden while feature:invite_screen is closed.
+- launchApp
+- extendedWaitUntil:
+    visible: ".*(פנוי|לא עכשיו|אחר כך|ביגבוט בוואטסאפ|הפעילו את הסרטון).*"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "ביגבוט בוואטסאפ"
+    commands:
+      - tapOn: "המשך"
+- repeat:
+    times: 3
+    commands:
+      - extendedWaitUntil:
+          visible: ".*(הפעילו את הסרטון|אחר כך|רוצה סיור).*"
+          timeout: 45000
+          optional: true
+      - runFlow:
+          when:
+            notVisible: ".*הפעילו את הסרטון.*"
+          commands:
+            - takeScreenshot: shots/27_00_other
+            - tapOn:
+                text: "אחר כך"
+                optional: true
+            - tapOn:
+                text: "לא עכשיו"
+                optional: true
+- extendedWaitUntil:
+    visible: ".*הפעילו את הסרטון.*"
+    timeout: 90000
+- takeScreenshot: shots/27_01_intro
+- tapOn: ".*הפעילו את הסרטון.*"
+- extendedWaitUntil:
+    visible: "__wait__"
+    timeout: 6000
+    optional: true
+- takeScreenshot: shots/27_02_film
+- extendedWaitUntil:
+    visible: ".*לצפות שוב.*"
+    timeout: 90000
+- takeScreenshot: shots/27_03_end
+- tapOn: ".*לקישור האישי שלי.*"
+- extendedWaitUntil:
+    visible: ".*הקישור האישי שלך.*"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: shots/27_04_invite
+- swipe:
+    start: "50%, 75%"
+    end: "50%, 25%"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: shots/27_05_invite
+- swipe:
+    start: "50%, 75%"
+    end: "50%, 25%"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: shots/27_06_invite
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: ".*פנוי.*"
+    timeout: 60000
+- tapOn:
+    text: "לא עכשיו"
+    optional: true
+- tapOn:
+    text: "תפריט"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: shots/27_07_drawer
+- assertVisible: ".*התזכורות שלי.*"
+- assertNotVisible: ".*הזמן חברים.*"
