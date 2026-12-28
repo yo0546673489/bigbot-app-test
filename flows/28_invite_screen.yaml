@@ -32,10 +32,31 @@ name: 28 invite screen
 - takeScreenshot: shots/28_01_drawer
 - assertVisible: ".*התזכורות שלי.*"
 - assertNotVisible: ".*הזמן חברים.*"
+# the drawer is a window of its own and covers any screen that opens behind it: start again without it
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: ".*(פנוי|לא עכשיו|אחר כך|ביגבוט בוואטסאפ).*"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "__wait__"
+    timeout: 8000
+    optional: true
+- tapOn:
+    text: "אחר כך"
+    optional: true
+- tapOn:
+    text: "לא עכשיו"
+    optional: true
 - openLink: "bigbot://invite"
 - tapOn:
     text: "(פתיחה|Open)"
     optional: true
+- extendedWaitUntil:
+    visible: "__wait__"
+    timeout: 12000
+    optional: true
+- takeScreenshot: shots/28_01b_opened
 - extendedWaitUntil:
     visible: ".*הקישור האישי שלך.*"
     timeout: 30000

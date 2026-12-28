@@ -1,10 +1,8 @@
 flows:
   - "28_invite_screen.yaml"
   - "27_invite.yaml"
-  - "29_invite_light.yaml"
 executionOrder:
   continueOnFailure: true
   flowsOrder:
     - 28 invite screen
     - 27 invite
-    - 29 invite light

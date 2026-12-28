@@ -55,4 +55,11 @@ name: 27 invite
     visible: ".*לצפות שוב.*"
     timeout: 90000
 - takeScreenshot: shots/27_03_end
+- tapOn: ".*לקישור האישי שלי.*"
+- extendedWaitUntil:
+    visible: "__wait__"
+    timeout: 12000
+    optional: true
+- takeScreenshot: shots/27_04_invite
+- assertVisible: ".*הקישור האישי שלך.*"
 - stopApp
