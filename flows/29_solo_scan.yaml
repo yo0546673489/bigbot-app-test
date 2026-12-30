@@ -1,0 +1,39 @@
+appId: com.bigbotdrivers.app
+name: 29 solo scan (fake data)
+---
+- launchApp:
+    permissions:
+      all: allow
+- tapOn:
+    text: "דלג"
+    optional: true
+- openLink: "bigbot://solo/preview?open=whatsapp"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- extendedWaitUntil:
+    visible: "בסריקה"
+    timeout: 20000
+- takeScreenshot: shots/29_01_tabs
+# WhatsApp refused the code: the card with "חבר בסריקה" shows (the fake refuses a number ending in 0099)
+- tapOn: "050.?123.?4567|0501234567"
+- eraseText: 15
+- inputText: "0500000099"
+- tapOn:
+    text: "מספר הוואטסאפ שלך"
+    optional: true
+- tapOn: "קבל קוד חיבור"
+- extendedWaitUntil:
+    visible: "אפשר להתחבר כבר עכשיו בסריקה"
+    timeout: 10000
+- takeScreenshot: shots/29_02_refused
+- tapOn: "חבר בסריקה"
+# scan: the link, then linked by itself
+- extendedWaitUntil:
+    visible: ".*bigbotdrivers.com/q/.*"
+    timeout: 10000
+- takeScreenshot: shots/29_03_scan
+- extendedWaitUntil:
+    visible: "המשך"
+    timeout: 45000
+- takeScreenshot: shots/29_04_connected
