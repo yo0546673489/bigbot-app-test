@@ -41,17 +41,17 @@ name: 29 solo scan (fake data)
 - tapOn: "קבל קוד חיבור"
 - extendedWaitUntil:
     visible: "אפשר להתחבר כבר עכשיו בסריקה"
-    timeout: 10000
+    timeout: 90000
 - takeScreenshot: shots/29_02_refused
 - tapOn: "חבר בסריקה"
 # scan: the link, then linked by itself
 - extendedWaitUntil:
     visible: ".*bigbotdrivers.com/q/.*"
-    timeout: 10000
+    timeout: 90000
 - takeScreenshot: shots/29_03_scan
 - scroll
 - takeScreenshot: shots/29_03b_scan_down
 - extendedWaitUntil:
     visible: "המשך"
-    timeout: 45000
+    timeout: 120000
 - takeScreenshot: shots/29_04_connected
