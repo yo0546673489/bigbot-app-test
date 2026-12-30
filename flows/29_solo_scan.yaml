@@ -29,9 +29,12 @@ name: 29 solo scan (fake data)
     timeout: 30000
 - takeScreenshot: shots/29_01_tabs
 # WhatsApp refused the code: the card with "חבר בסריקה" shows (the fake refuses a number ending in 0099)
-- tapOn: "050.?123.?4567|0501234567"
+# the right end of the field = the cursor after the last digit
+- tapOn:
+    point: "91%,38%"
 - eraseText: 15
 - inputText: "0500000099"
+- takeScreenshot: shots/29_01b_typed
 - tapOn:
     text: "מספר הוואטסאפ שלך"
     optional: true
@@ -46,6 +49,8 @@ name: 29 solo scan (fake data)
     visible: ".*bigbotdrivers.com/q/.*"
     timeout: 10000
 - takeScreenshot: shots/29_03_scan
+- scroll
+- takeScreenshot: shots/29_03b_scan_down
 - extendedWaitUntil:
     visible: "המשך"
     timeout: 45000
