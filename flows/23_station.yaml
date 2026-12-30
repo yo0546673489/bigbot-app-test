@@ -22,9 +22,18 @@ name: 23 station owner (demo station)
     timeout: 2500
     optional: true
 - takeScreenshot: shots/23_00_login
+# LOGIN-REAL (30/12/2026): once the phone was not typed, nothing logged in and the flow still ended green.
 - tapOn:
     point: "50%,42%"
 - inputText: "0500000021"
+- runFlow:
+    when:
+      visible: "050-000-0000"
+    commands:
+      - tapOn: "050-000-0000"
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - inputText: "0500000021"
 - tapOn: "שלח לי קוד"
 - waitForAnimationToEnd:
     timeout: 10000
@@ -34,9 +43,8 @@ name: 23 station owner (demo station)
     text: "כניסה"
     optional: true
 - extendedWaitUntil:
-    visible: ".*(בעל תחנה|הנהגים חייבים).*"
-    timeout: 30000
-    optional: true
+    visible: ".*הנהגים חייבים.*"
+    timeout: 40000
 - takeScreenshot: shots/23_02_after_login
 - openLink: "bigbot://owner/dashboard"
 - tapOn:
