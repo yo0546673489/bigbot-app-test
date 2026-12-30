@@ -28,11 +28,12 @@ name: 23 station owner (demo station)
 - inputText: "0500000021"
 - runFlow:
     when:
-      visible: "050-000-0000"
+      notVisible: ".*0500000021.*"
     commands:
       - tapOn: "050-000-0000"
       - waitForAnimationToEnd:
           timeout: 3000
+      - eraseText: 25
       - inputText: "0500000021"
 - tapOn: "שלח לי קוד"
 - waitForAnimationToEnd:
