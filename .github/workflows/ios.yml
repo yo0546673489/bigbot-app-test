@@ -15,7 +15,7 @@ on:
         required: false
         default: ''
       mac:
-        description: 'Mac type for the test job (macos-26 when GitHub has no free macos-15)'
+        description: 'Mac type for the build and the test (macos-26 when GitHub has no free macos-15)'
         required: false
         default: 'macos-15'
   push:
@@ -73,7 +73,7 @@ jobs:
     #                    from its in-memory fake (api/soloFake.ts) so every solo screen can be tapped
     #                    without a real solo account. Test-only, never shipped.
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.reuse_run_id == '' }}
-    runs-on: macos-15
+    runs-on: ${{ inputs.mac || 'macos-15' }}
     timeout-minutes: 75
     strategy:
       fail-fast: false
