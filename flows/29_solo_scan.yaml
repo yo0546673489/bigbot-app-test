@@ -7,13 +7,26 @@ name: 29 solo scan (fake data)
 - tapOn:
     text: "דלג"
     optional: true
+# the list first (a cold link can be lost on a slow machine), then the screen
+- openLink: "bigbot://solo/preview"
+- tapOn:
+    text: "(פתיחה|Open)"
+    optional: true
+- extendedWaitUntil:
+    visible: ".*חיבור הוואטסאפ.*"
+    timeout: 90000
+- takeScreenshot: shots/29_00_list
 - openLink: "bigbot://solo/preview?open=whatsapp"
 - tapOn:
     text: "(פתיחה|Open)"
     optional: true
 - extendedWaitUntil:
-    visible: "בסריקה"
-    timeout: 20000
+    visible: ".*קבל קוד חיבור.*"
+    timeout: 60000
+- takeScreenshot: shots/29_01a_whatsapp
+- extendedWaitUntil:
+    visible: ".*בסריקה.*"
+    timeout: 30000
 - takeScreenshot: shots/29_01_tabs
 # WhatsApp refused the code: the card with "חבר בסריקה" shows (the fake refuses a number ending in 0099)
 - tapOn: "050.?123.?4567|0501234567"
