@@ -22,19 +22,17 @@ name: 23 station owner (demo station)
     timeout: 2500
     optional: true
 - takeScreenshot: shots/23_00_login
-# LOGIN-REAL (30/12/2026): once the phone was not typed, nothing logged in and the flow still ended green.
-- tapOn:
-    point: "50%,42%"
+# LOGIN-REAL (30/12/2026): once the phone was not typed (the field had no focus yet), nothing logged in and the
+# flow still ended green. Focus the field by its text, wait, clear, type once; no login = the flow fails below.
+- extendedWaitUntil:
+    visible: "050-000-0000"
+    timeout: 20000
+- tapOn: "050-000-0000"
+- waitForAnimationToEnd:
+    timeout: 4000
+- eraseText: 25
 - inputText: "0500000021"
-- runFlow:
-    when:
-      notVisible: ".*0500000021.*"
-    commands:
-      - tapOn: "050-000-0000"
-      - waitForAnimationToEnd:
-          timeout: 3000
-      - eraseText: 25
-      - inputText: "0500000021"
+- takeScreenshot: shots/23_00b_typed
 - tapOn: "שלח לי קוד"
 - waitForAnimationToEnd:
     timeout: 10000
