@@ -30,8 +30,20 @@ name: 29 invite friends
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: shots/29_01_drawer
+# the row is the last one, under the WhatsApp button: scroll the drawer to it
+- swipe:
+    start: "75%, 78%"
+    end: "75%, 35%"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: shots/29_01b_drawer_end
 - tapOn:
     text: ".*לשלוח לחברים.*"
+- extendedWaitUntil:
+    visible: "__wait__"
+    timeout: 5000
+    optional: true
+- takeScreenshot: shots/29_01c_page
 - extendedWaitUntil:
     visible: ".*למי לשלוח.*"
     timeout: 40000
