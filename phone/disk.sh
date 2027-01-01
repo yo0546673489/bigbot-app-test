@@ -18,7 +18,7 @@ if [ "$1" = restore ]; then
 else
   [ -f /tmp/phone-save ] || { echo "not kept"; exit 0; }
   rm -f "$HOME_DIR"/avd/p1.avd/*.lock
-  tar -C "$HOME_DIR" --sparse -cf - avd/p1.avd avd/p1.ini adbkey adbkey.pub | zstd -T0 -3 -q |
+  tar -C "$HOME_DIR" --sparse -cf - avd/p1.avd avd/p1.ini adbkey | zstd -T0 -3 -q |
     gpg --batch --quiet --pinentry-mode loopback --passphrase-fd 3 --symmetric --cipher-algo AES256 --compress-algo none -o /tmp/disk.gpg 3<<<"$DISK_KEY" || exit 1
   ls -la /tmp/disk.gpg | awk '{print "kept", $5}'
   echo "saved=true" >> "$GITHUB_OUTPUT"
