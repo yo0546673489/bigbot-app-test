@@ -1,0 +1,6 @@
+flows:
+  - "29_invite_friends.yaml"
+executionOrder:
+  continueOnFailure: true
+  flowsOrder:
+    - 29 invite friends

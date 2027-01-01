@@ -1,0 +1,109 @@
+appId: com.bigbotdrivers.app
+name: 29 invite friends
+---
+# INVITE-FRIENDS / INVITE-GROUPS: menu row -> the page -> friends and groups -> text -> sending.
+# The demo account gets sample people and groups from the page itself, nothing is sent.
+- launchApp
+- extendedWaitUntil:
+    visible: ".*(פנוי|לא עכשיו|אחר כך|ביגבוט בוואטסאפ).*"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "ביגבוט בוואטסאפ"
+    commands:
+      - tapOn: "המשך"
+- extendedWaitUntil:
+    visible: "__wait__"
+    timeout: 9000
+    optional: true
+- tapOn:
+    text: "אחר כך"
+    optional: true
+- tapOn:
+    text: "לא עכשיו"
+    optional: true
+- extendedWaitUntil:
+    visible: ".*פנוי.*"
+    timeout: 30000
+- tapOn:
+    text: "תפריט"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: shots/29_01_drawer
+- tapOn:
+    text: ".*לשלוח לחברים.*"
+- extendedWaitUntil:
+    visible: ".*למי לשלוח.*"
+    timeout: 40000
+- extendedWaitUntil:
+    visible: "__wait__"
+    timeout: 2500
+    optional: true
+- takeScreenshot: shots/29_02_friends
+- tapOn:
+    text: ".*אבי כהן.*"
+- tapOn:
+    text: ".*יעקב פרץ.*"
+- takeScreenshot: shots/29_03_picked
+- tapOn:
+    text: "קבוצות"
+- extendedWaitUntil:
+    visible: ".*נהגי השכונה.*"
+    timeout: 20000
+- tapOn:
+    text: ".*נהגי השכונה.*"
+- tapOn:
+    text: ".*חברים מהעבודה.*"
+- extendedWaitUntil:
+    visible: "__wait__"
+    timeout: 1500
+    optional: true
+- takeScreenshot: shots/29_04_groups
+- tapOn:
+    text: ".*להמשיך עם 2 קבוצות.*"
+- extendedWaitUntil:
+    visible: ".*מה לשלוח.*"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "__wait__"
+    timeout: 4000
+    optional: true
+- takeScreenshot: shots/29_05_text
+- tapOn:
+    text: "לכתוב לבד"
+- extendedWaitUntil:
+    visible: "__wait__"
+    timeout: 1500
+    optional: true
+- tapOn:
+    point: "50%, 27%"
+- inputText: "תראו את זה"
+- extendedWaitUntil:
+    visible: "__wait__"
+    timeout: 1500
+    optional: true
+- takeScreenshot: shots/29_06_keyboard
+- tapOn:
+    text: "הטקסט שלנו"
+- extendedWaitUntil:
+    visible: "__wait__"
+    timeout: 1500
+    optional: true
+- takeScreenshot: shots/29_07_back
+- tapOn:
+    text: ".*להתחיל לשלוח.*"
+- extendedWaitUntil:
+    visible: ".*שולח לקבוצות.*"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "__wait__"
+    timeout: 1500
+    optional: true
+- takeScreenshot: shots/29_08_sending
+- tapOn:
+    text: "להשהות"
+- extendedWaitUntil:
+    visible: ".*השליחה בהפסקה.*"
+    timeout: 20000
+- takeScreenshot: shots/29_09_paused
+- stopApp
