@@ -56,6 +56,14 @@ http.createServer(async (req, res) => {
       const r = await sh(String(d.cmd), 90000);
       return send(200, JSON.stringify(r));
     }
+    case '/host': {
+      // fixed host commands only, for finding out why the phone stopped
+      const cmds = { log: 'tail -n 60 /tmp/emulator.log', health: 'df -h / | tail -1; free -m; uptime; nproc', oom: 'sudo dmesg | tail -n 15', restart: 'pkill -f qemu-system' };
+      if (d.gpu && /^[a-z_]+$/.test(d.gpu)) fs.writeFileSync('/tmp/phone-gpu', d.gpu);
+      if (!cmds[d.do]) return send(400, '{}');
+      const r = await new Promise((done) => execFile('bash', ['-c', cmds[d.do]], { timeout: 20000 }, (e, out, err) => done({ out, err })));
+      return send(200, JSON.stringify(r));
+    }
     case '/stop': fs.writeFileSync('/tmp/phone-stop', '1'); break;
     default: return send(404, '{}');
   }

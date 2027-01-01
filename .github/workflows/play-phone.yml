@@ -44,5 +44,3 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: start
         run: bash phone/boot.sh
-      - name: stay until stopped
-        run: while [ ! -f /tmp/phone-stop ]; do sleep 5; done
