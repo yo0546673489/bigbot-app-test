@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הטלפון בענן</title>
+<style>
+body{margin:0;background:#f3f4f6;font:16px system-ui;color:#111;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px}
+#s{height:calc(100vh - 160px);min-height:380px;aspect-ratio:720/1600;border:6px solid #222;border-radius:22px;background:#fff;touch-action:none;user-select:none;-webkit-user-drag:none}
+button{font:inherit;padding:8px 14px;border:0;border-radius:10px;background:#1f7a4d;color:#fff;cursor:pointer}
+input{font:inherit;padding:8px;border:1px solid #888;border-radius:10px;width:190px}
+.r{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#m{font-weight:600}
+</style>
+</head>
+<body>
+<div id="m">מתחבר לטלפון…</div>
+<img id="s" alt="מסך הטלפון" draggable="false">
+<div class="r">
+  <input id="t" type="password" autocomplete="off" placeholder="מה להקליד בטלפון">
+  <button id="go">הקלד בטלפון</button>
+  <button id="eye">הצג טקסט</button>
+</div>
+<div class="r">
+  <button data-k="4">חזרה</button>
+  <button data-k="3">מסך הבית</button>
+  <button data-k="67">מחק תו</button>
+  <button data-k="66">אישור</button>
+</div>
+<script>
+const key = location.hash.slice(1), $ = (i) => document.getElementById(i), img = $('s'), headers = { 'x-key': key };
+let queue = Promise.resolve();
+const post = (p, d) => (queue = queue.then(() => fetch(p, { method: 'POST', headers, body: JSON.stringify(d) })).catch(() => {}));
+const NAMES = { starting: 'הטלפון נדלק…', downloading: 'הטלפון נדלק, עוד כמה דקות…', booting: 'הטלפון עולה…', failed: 'הטלפון לא נדלק' };
+async function loop() {
+  for (;;) {
+    try {
+      const st = (await (await fetch('/state', { headers })).json()).state;
+      if (st === 'ready') {
+        const r = await fetch('/frame', { headers });
+        if (r.ok) {
+          const next = URL.createObjectURL(await r.blob()), old = img.src;
+          img.src = next;
+          await img.decode().catch(() => {});
+          if (old) URL.revokeObjectURL(old);
+          $('m').textContent = 'הטלפון מחובר. לוחצים על המסך כרגיל';
+        }
+      } else $('m').textContent = NAMES[st] || 'אין גישה';
+    } catch { $('m').textContent = 'אין חיבור, מנסה שוב…'; }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+}
+loop();
+let a = null;
+const pt = (e) => {
+  const r = img.getBoundingClientRect(), b = 6;
+  return { x: ((e.clientX - r.left - b) / (r.width - 2 * b)) * 720, y: ((e.clientY - r.top - b) / (r.height - 2 * b)) * 1600 };
+};
+img.onpointerdown = (e) => { img.setPointerCapture(e.pointerId); a = { ...pt(e), t: Date.now() }; };
+img.onpointerup = (e) => {
+  if (!a) return;
+  const b = pt(e), ms = Date.now() - a.t;
+  if (Math.hypot(b.x - a.x, b.y - a.y) < 14 && ms < 500) post('/tap', { x: a.x, y: a.y });
+  else post('/swipe', { x: a.x, y: a.y, x2: b.x, y2: b.y, ms: Math.max(150, ms) });
+  a = null;
+};
+$('go').onclick = () => { const v = $('t').value; if (v) { post('/text', { text: v }); $('t').value = ''; } };
+$('t').onkeydown = (e) => { if (e.key === 'Enter') $('go').click(); };
+$('eye').onclick = () => { const h = $('t').type === 'password'; $('t').type = h ? 'text' : 'password'; $('eye').textContent = h ? 'הסתר טקסט' : 'הצג טקסט'; };
+document.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => post('/key', { code: b.dataset.k }); });
+</script>
+</body>
+</html>

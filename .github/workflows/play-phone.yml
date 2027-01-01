@@ -1,0 +1,48 @@
+name: play phone
+# One throwaway phone with the store on it. Nothing is cached or saved: everything on it is gone when it stops.
+# Gets one secret only, the key of its own viewer page. Logs are public, so nothing about its use is printed.
+on:
+  push:
+    branches: [play-phone]
+permissions:
+  contents: read
+concurrency:
+  group: play-phone
+  cancel-in-progress: true
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: viewer
+        env:
+          VIEW_KEY: ${{ secrets.PLAY_PHONE_KEY }}
+        run: |
+          [ -n "$VIEW_KEY" ] || exit 1
+          nohup node phone/server.js > /dev/null 2>&1 &
+          curl -sL https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o /tmp/cloudflared
+          chmod +x /tmp/cloudflared
+          nohup /tmp/cloudflared tunnel --no-autoupdate --url http://127.0.0.1:8899 > /tmp/cf.log 2>&1 &
+          for i in $(seq 1 60); do
+            U=$(grep -o -m1 'https://[a-z0-9-]*\.trycloudflare\.com' /tmp/cf.log | head -1)
+            [ -n "$U" ] && break; sleep 1
+          done
+          [ -n "$U" ] || exit 1
+          mkdir -p conn; echo "$U" > conn/url.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: conn
+          path: conn/url.txt
+          retention-days: 1
+      - name: enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: start
+        run: bash phone/boot.sh
+      - name: stay until stopped
+        run: while [ ! -f /tmp/phone-stop ]; do sleep 5; done
