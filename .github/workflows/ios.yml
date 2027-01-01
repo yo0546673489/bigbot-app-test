@@ -49,6 +49,7 @@ jobs:
               {"name": "wazelive", "app": "main", "flows": "flows/config-wazelive.yaml", "login": "1"},
               {"name": "groupphone", "app": "solofake", "flows": "flows/config-groupphone.yaml", "login": "0"},
               {"name": "price", "app": "solofake", "flows": "flows/config-price.yaml", "login": "0"},
+              {"name": "ending", "app": "solofake", "flows": "flows/config-ending.yaml", "login": "0"},
               {"name": "motion", "app": "main", "flows": "flows/config-motion.yaml", "login": "1", "record": "1"},
               {"name": "stories", "app": "main", "flows": "flows/config-stories.yaml", "login": "1"},
               {"name": "station", "app": "main", "flows": "flows/config-station.yaml", "login": "0"},

@@ -1,0 +1,6 @@
+flows:
+  - "31_ending_skip.yaml"
+executionOrder:
+  continueOnFailure: true
+  flowsOrder:
+    - 31 ending skip (fake data)

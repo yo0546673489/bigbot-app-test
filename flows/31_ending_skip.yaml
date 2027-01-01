@@ -1,0 +1,52 @@
+appId: com.bigbotdrivers.app
+name: 31 ending skip (fake data)
+---
+- launchApp:
+    permissions:
+      all: allow
+- tapOn:
+    text: "דלג"
+    optional: true
+- openLink: "bigbot://solo/preview?open=settings"
+- tapOn:
+    text: "(פתיחה|Open|פתח)"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- scrollUntilVisible:
+    element:
+      text: ".*סיום קבוע.*"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    text: ".*סיום קבוע.*"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: shots/31_01_footer
+- tapOn:
+    text: ".*קבוצות בלי הסיום.*"
+- extendedWaitUntil:
+    visible: ".*לא סומנו קבוצות.*"
+    timeout: 10000
+- takeScreenshot: shots/31_02_picker
+- tapOn:
+    text: ".*חברים.*"
+    index: 0
+- tapOn:
+    text: ".*חברים.*"
+    index: 2
+- extendedWaitUntil:
+    visible: ".*סומנו 2 קבוצות.*"
+    timeout: 5000
+- takeScreenshot: shots/31_03_two_marked
+- tapOn: "שמירה"
+- extendedWaitUntil:
+    visible: ".*2 קבוצות מקבלות.*"
+    timeout: 8000
+- takeScreenshot: shots/31_04_saved
+- tapOn:
+    text: ".*קבוצות בלי הסיום.*"
+- extendedWaitUntil:
+    visible: ".*סומנו 2 קבוצות.*"
+    timeout: 8000
+- takeScreenshot: shots/31_05_opened_again
