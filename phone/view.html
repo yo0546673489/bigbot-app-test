@@ -31,7 +31,7 @@ input{font:inherit;padding:8px;border:1px solid #888;border-radius:10px;width:19
 const key = location.hash.slice(1), $ = (i) => document.getElementById(i), img = $('s'), headers = { 'x-key': key };
 let queue = Promise.resolve();
 const post = (p, d) => (queue = queue.then(() => fetch(p, { method: 'POST', headers, body: JSON.stringify(d) })).catch(() => {}));
-const NAMES = { starting: 'הטלפון נדלק…', downloading: 'הטלפון נדלק, עוד כמה דקות…', booting: 'הטלפון עולה…', failed: 'הטלפון לא נדלק' };
+const NAMES = { starting: 'הטלפון נדלק…', downloading: 'הטלפון נדלק, עוד כמה דקות…', booting: 'הטלפון עולה…', failed: 'הטלפון לא נדלק', closing: 'הטלפון נסגר ונשמר…' };
 async function loop() {
   for (;;) {
     try {

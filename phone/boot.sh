@@ -9,12 +9,15 @@ echo downloading > /tmp/phone-state
 yes | $S/sdkmanager --licenses >/dev/null
 $S/sdkmanager --install platform-tools emulator "$IMG" >/dev/null || fail
 mkdir -p "$ANDROID_AVD_HOME"
+if [ ! -d "$ANDROID_AVD_HOME/p1.avd" ]; then
 echo no | $S/avdmanager create avd -n p1 -k "$IMG" -d pixel_6 >/dev/null || fail
 C="$ANDROID_AVD_HOME/p1.avd/config.ini"
 sed -i '/^hw.ramSize/d;/^hw.cpu.ncore/d;/^disk.dataPartition.size/d;/^PlayStore.enabled/d' "$C"
 printf 'hw.ramSize=6144\nhw.cpu.ncore=4\ndisk.dataPartition.size=8G\nPlayStore.enabled=true\n' >> "$C"
+fi
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 A="adb -s emulator-5554 shell"
+LIMIT=$(( $(date +%s) + 315*60 )) # leaves time to keep the disk before the machine is taken away
 wait_up() {
   for i in $(seq 1 400); do
     [ "$($A getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && return 0
@@ -43,8 +46,20 @@ while [ ! -f /tmp/phone-stop ] && [ $n -lt 25 ]; do
     $A input keyevent 82
     echo ready > /tmp/phone-state
   fi
-  while pgrep -f qemu-system >/dev/null && [ ! -f /tmp/phone-stop ]; do sleep 2; done
+  while pgrep -f qemu-system >/dev/null && [ ! -f /tmp/phone-stop ]; do
+    [ "$(date +%s)" -gt $LIMIT ] && touch /tmp/phone-stop
+    sleep 2
+  done
   echo "== ended $(date +%T) $(df -h / | tail -1) $(free -m | sed -n 2p)" >> /tmp/emulator.log
   sleep 2
 done
+if [ -f /tmp/phone-stop ]; then
+  echo closing > /tmp/phone-state
+  $A sync
+  $A reboot -p
+  for i in $(seq 1 60); do pgrep -f qemu-system >/dev/null || break; sleep 1; done
+  pkill -f qemu-system
+  sleep 3
+  exit 0
+fi
 echo failed > /tmp/phone-state

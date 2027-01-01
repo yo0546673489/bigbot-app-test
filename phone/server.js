@@ -32,7 +32,7 @@ http.createServer(async (req, res) => {
   };
   if (req.method === 'GET' && url.pathname === '/') return send(200, fs.readFileSync(path.join(__dirname, 'view.html')), 'text/html; charset=utf-8');
   if (!allowed(req.headers['x-key'])) return send(403, '{}');
-  if (url.pathname === '/state') return send(200, JSON.stringify({ state: state() }));
+  if (url.pathname === '/state') return send(200, JSON.stringify({ state: state(), keep: fs.existsSync('/tmp/phone-save'), restored: fs.existsSync('/tmp/phone-restored') }));
   if (url.pathname === '/frame') {
     const r = await frame();
     return r.out && r.out.length > 100 ? send(200, r.out, 'image/png') : send(503, '{}');
@@ -64,6 +64,7 @@ http.createServer(async (req, res) => {
       const r = await new Promise((done) => execFile('bash', ['-c', cmds[d.do]], { timeout: 20000 }, (e, out, err) => done({ out, err })));
       return send(200, JSON.stringify(r));
     }
+    case '/save': if (d.on) fs.writeFileSync('/tmp/phone-save', '1'); else fs.rmSync('/tmp/phone-save', { force: true }); break;
     case '/stop': fs.writeFileSync('/tmp/phone-stop', '1'); break;
     default: return send(404, '{}');
   }

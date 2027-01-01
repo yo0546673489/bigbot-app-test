@@ -1,18 +1,20 @@
 name: play phone
-# One throwaway phone with the store on it. Nothing is cached or saved: everything on it is gone when it stops.
-# Gets one secret only, the key of its own viewer page. Logs are public, so nothing about its use is printed.
+# A test phone with the store on it. By default everything on it is gone when it stops. Only when asked to (the save
+# flag) its disk is kept for the next start, encrypted before it leaves the machine.
+# Gets its own two keys only. Logs are public, so nothing about its use is printed.
 on:
   push:
     branches: [play-phone]
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: play-phone
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   phone:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 358
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,5 +44,22 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: bring back the saved disk
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISK_KEY: ${{ secrets.PLAY_PHONE_DISK_KEY }}
+        run: bash phone/disk.sh restore
       - name: start
         run: bash phone/boot.sh
+      - name: pack the disk
+        id: pack
+        env:
+          DISK_KEY: ${{ secrets.PLAY_PHONE_DISK_KEY }}
+        run: bash phone/disk.sh pack
+      - uses: actions/upload-artifact@v4
+        if: steps.pack.outputs.saved == 'true'
+        with:
+          name: phone-disk
+          path: /tmp/disk.gpg
+          retention-days: 90
+          compression-level: 0
