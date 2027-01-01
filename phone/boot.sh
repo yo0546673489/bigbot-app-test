@@ -13,7 +13,7 @@ if [ ! -d "$ANDROID_AVD_HOME/p1.avd" ]; then
 echo no | $S/avdmanager create avd -n p1 -k "$IMG" -d pixel_6 >/dev/null || fail
 C="$ANDROID_AVD_HOME/p1.avd/config.ini"
 sed -i '/^hw.ramSize/d;/^hw.cpu.ncore/d;/^disk.dataPartition.size/d;/^PlayStore.enabled/d' "$C"
-printf 'hw.ramSize=6144\nhw.cpu.ncore=4\ndisk.dataPartition.size=8G\nPlayStore.enabled=true\n' >> "$C"
+printf 'hw.ramSize=6144\nhw.cpu.ncore=4\ndisk.dataPartition.size=24G\nPlayStore.enabled=true\n' >> "$C"
 fi
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 A="adb -s emulator-5554 shell"
